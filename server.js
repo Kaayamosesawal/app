@@ -565,6 +565,8 @@ const buildPlainText = (title, name, program, type, department, extra = {}) => {
       'Following your successful online and in-person interviews, we are delighted to',
       `offer you the position of ${program}${extra.department ? ' in the ' + extra.department + ' department' : ''} at Slirus Global Limited.`,
       '',
+      ...(extra.grade  ? [`Job grade  : ${extra.grade}`]  : []),
+      ...(extra.salary ? [`Salary     : ${extra.salary}`] : []),
       `Start date : ${extra.startDate || ''}`,
       `Reply by   : ${extra.acceptBy || ''}`,
       '',
@@ -1023,7 +1025,7 @@ const buildEmailContent = (type, name, program, extra = {}) => {
 
     // ── Letter of Appointment (sent ONLY by /api/appointment/send, PDF attached) ──
     case 'appointment_letter': {
-      const { startDate = '', acceptBy = '', filename = 'Appointment_Letter.pdf', isUpdate = false, department = '', rawPosition = '' } = extra;
+      const { grade = '', salary = '', startDate = '', acceptBy = '', filename = 'Appointment_Letter.pdf', isUpdate = false, department = '', rawPosition = '' } = extra;
       const row = (label, value) => `
                 <tr>
                   <td style="padding:5px 0;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;width:110px;vertical-align:top;">${label}</td>
@@ -1048,6 +1050,8 @@ const buildEmailContent = (type, name, program, extra = {}) => {
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                 ${row('Position', program)}
                 ${department ? row('Department', escHtml(department)) : ''}
+                ${grade ? row('Job grade', escHtml(grade)) : ''}
+                ${salary ? row('Salary', escHtml(salary)) : ''}
                 ${row('Start date', escHtml(startDate))}
                 ${row('Reply by', escHtml(acceptBy))}
               </table>
@@ -1804,6 +1808,8 @@ app.post('/api/appointment/send', verifyCeoAuth, requireDb, jsonLarge, async (re
       acceptBy:   formatInterviewDate(L.acceptBy)   || cleanLine(L.acceptBy, 40),
       department: cleanLine(L.department, 80),
       rawPosition: cleanLine(position, 120),
+      grade:  cleanLine(L.jobGradeCode || L.grade, 20),   // e.g. SSD-1 (Admin.jsx saves jobGradeCode)
+      salary: cleanLine(L.salary, 60),    // e.g. UGX 800,000 / month (optional)
       filename, isUpdate: L.emailedOnce === true, // true only if an earlier letter really reached the applicant
     };
     const content = buildEmailContent('appointment_letter', escHtml(name), escHtml(position), extra);

@@ -249,7 +249,7 @@ const TrackSelector = ({ trackStatuses, statusLoading, onSelect }) => {
       <div style={s.selectorHeader}>
         <h1 style={s.selectorTitle}>Careers at Slirus Global Limited</h1>
         <p style={s.selectorSub}>
-          Join our technology, fashion, agriculture and trade teams — through a job or a learning-based internship in any department. Select a position below to begin your application.
+          Join our IT, accounts and corporate services teams — through a job or a learning-based internship in IT or Accounts / Finance. Select a position below to begin your application.
           {!statusLoading && openCount > 0 && ` ${openCount} ${openCount === 1 ? 'position is' : 'positions are'} currently open.`}
         </p>
         <div style={s.filterBar}>
@@ -274,7 +274,7 @@ const TrackSelector = ({ trackStatuses, statusLoading, onSelect }) => {
           <h2 style={s.noOpeningsTitle}>Great Things Are Coming — Your Future Could Start Here</h2>
           <p style={s.noOpeningsBody}>
             We are not hiring at this moment, but Slirus Global Limited is growing fast across technology,
-            fashion, agriculture and trade. New roles and learning-based internships open regularly — keep
+            finance and corporate services. New roles and learning-based internships open regularly — keep
             sharpening your skills and be ready when the next opportunity arrives.
           </p>
           <p style={s.noOpeningsNote}>🔔 Please check back soon — positions appear here as soon as they open.</p>

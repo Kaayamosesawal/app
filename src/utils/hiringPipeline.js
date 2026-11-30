@@ -46,6 +46,19 @@ export const SENIORITY_LEVELS = ['Staff', 'Team Lead', 'Manager', 'Director'];
 // Career track → where the person works (HR department) and which CeoManager
 // job role (portal + permissions) fits. Admin can override both on approval.
 export const TRACK_PLACEMENT = {
+  // ── Current positions (careerTracks.js) ──
+  softwareLead:     { department: 'Engineering',      role: 'Technical Staff' },
+  softwareJunior:   { department: 'Engineering',      role: 'Technical Staff' },
+  itLead:           { department: 'Engineering',      role: 'Technical Staff' },
+  itJunior:         { department: 'Engineering',      role: 'Technical Staff' },
+  accountsLead:     { department: 'Finance',          role: 'Accountant' },
+  accountsJunior:   { department: 'Finance',          role: 'Accountant' },
+  receptionist:     { department: 'Administration',   role: 'Secretary' },
+  support:          { department: 'Customer Support', role: 'Operations Officer' },
+  corporateLawyer:  { department: 'Administration',   role: 'Operations Officer' },
+  internship:       { department: 'Engineering',      role: 'Technical Staff' },   // Admin can switch to Finance / Accountant for Accounts & Finance interns
+
+  // ── Legacy keys: kept so applications received before the change still resolve ──
   softwareDev:      { department: 'Engineering',      role: 'Technical Staff' },
   accounts:         { department: 'Finance',          role: 'Accountant' },
   sales:            { department: 'Sales',            role: 'Sales Officer' },

@@ -26,6 +26,17 @@ export const REPORTS_TO_OPTIONS = ['Manager', 'HoD'];
 
 // Official "Slirus Salary Structure" (moved here from HrManager.jsx so both pages share it).
 export const JOB_GRADES = [
+  // Current position grades (see careerTracks.js). Only the base salary was supplied, so the
+  // other pay components are 0 until HR confirms them.
+  { code: 'SSD-1', title: 'Software Lead Engineer',  level: 1, baseSalary: 800000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SSD-2', title: 'Software Junior Officer', level: 2, baseSalary: 630000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SID-1', title: 'IT Lead Officer',         level: 1, baseSalary: 750000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SID-2', title: 'IT Junior Officer',       level: 2, baseSalary: 610000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SAD-1', title: 'Lead Accounts Officer',   level: 1, baseSalary: 700000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SAD-2', title: 'Junior Accounts Officer', level: 2, baseSalary: 550000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SSO-1', title: 'Receptionist',            level: 1, baseSalary: 550000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SSE-1', title: 'Support Officer',         level: 1, baseSalary: 300000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  // Earlier grades, kept so existing employee records and letters still resolve.
   { code: 'SHR-G1', title: 'SHR-Support', level: 1, baseSalary: 150000, welfare: 80000, weeklyAllowance: 30000, bonuses: 0 },
   { code: 'SHR-G2', title: 'SHR-Junior',  level: 2, baseSalary: 450000, welfare: 80000, weeklyAllowance: 60000, bonuses: 65000 },
   { code: 'SHR-G3', title: 'SHR-Senior',  level: 3, baseSalary: 650000, welfare: 80000, weeklyAllowance: 90000, bonuses: 100000 },

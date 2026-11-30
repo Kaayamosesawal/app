@@ -1957,6 +1957,9 @@ const Admin = () => {
     const adminEmail = auth.currentUser?.email;
     if (!adminEmail) { alert('You are not signed in. Please sign in again.'); return; }
     const existing = letterOf(app.id);
+    // Grade + salary text are saved on the letter so the email (server.js) can show them.
+    const gradeRow = JOB_GRADES.find(g => g.code === form.jobGradeCode);
+    const salaryText = gradeRow ? `${/UGX/i.test(fmtMoney(gradeRow.baseSalary)) ? '' : 'UGX '}${fmtMoney(gradeRow.baseSalary)} / month` : '';
     const record = {
       applicationId: app.id,
       refNo: existing?.refNo || letterRefNo(app.id, todayISO()),
@@ -1964,7 +1967,7 @@ const Admin = () => {
       name: app.fullName, email: app.email,
       position: form.position, department: form.department, contractType: form.contractType,
       startDate: form.startDate, contractEnd: form.contractEnd || '', probationMonths: form.probationMonths ?? null,
-      jobGradeCode: form.jobGradeCode, reportsTo: form.reportsTo, placeOfWork: form.placeOfWork,
+      jobGradeCode: form.jobGradeCode, salary: salaryText, reportsTo: form.reportsTo, placeOfWork: form.placeOfWork,
       acceptBy: form.acceptBy, specialConditions: form.specialConditions || '',
       signatoryName: form.signatoryName || '', signatoryTitle: form.signatoryTitle || '',
       issueDate: todayISO(),
@@ -2318,7 +2321,7 @@ const Admin = () => {
                 style={{ ...s.tab, ...(trackFilter === t.key ? { ...s.tabActive, background: t.color, borderColor: t.color } : {}) }}
                 onClick={() => setTrackFilter(t.key)}
               >
-                {t.title.split(' ')[0]}
+                {t.shortTitle || t.title.split(' ')[0]}
                 <span style={s.tabCount}>{countForTrack(t.key)}</span>
               </button>
             ))}

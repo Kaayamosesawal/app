@@ -22,11 +22,7 @@ export const INTERNSHIP_DURATION_WEEKS = 10;
 
 // Mirrors the "Area you want to learn in" options on the careers Apply form / HrManager.
 export const INTERN_FOCUS_AREAS = [
-  'Software Development', 'Cybersecurity & Cloud',
-  'Fashion Design & Production', 'E-commerce & Retail',
-  'Agronomy & Farm Advisory', 'Agro-inputs & Machinery', 'Produce Handling & Quality',
-  'Sales & Marketing', 'Logistics & Import/Export',
-  'Accounts & Finance', 'Administration & Secretarial', 'Customer Support',
+  'Software Development', 'IT Support & Networking', 'Cybersecurity & Cloud', 'Accounts & Finance',
 ];
 
 // 'YYYY-MM-DD' + n weeks → 'YYYY-MM-DD' (local-time safe).

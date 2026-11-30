@@ -8,7 +8,7 @@ const products = [
     icon: 'fas fa-wallet',
     name: 'RadiExpense',
     tag: 'Finance',
-    desc: 'Personal expense tracking, savings goals, and smart budgeting all in one place.',
+    desc: 'Point of Sale, inventory control, and finance tools for small businesses: sales, stock, expenses, savings, and loans in one place.',
     href: '/products#radi-expense',
     color: '#2563eb',
     light: '#eff6ff',
