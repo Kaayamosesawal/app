@@ -36,7 +36,7 @@
  * Branding on generated documents (ID card, Contract, Appointment Letter,
  * Pay Slip, Certificate of Internship) uses the company logo at
  * `/Slirus.png` in the public folder (certificate also uses
- * `/Slirus-2.png` as watermark and `/sign.png` as the Executive Director's signature) —
+ * `/Slirus-2.png` as watermark and `/sign-gold.png` as the Executive Director's signature) —
  * place it there before generating real documents. The ID card's QR code
  * is rendered with the `qrcode` npm package (`npm install qrcode`).
  *
@@ -722,7 +722,7 @@ const openCertificateWindow = (title, bodyHtml) => {
           .certQr .qrCap { color: #E6E9F2; font-size: 10.5px; line-height: 1.5; max-width: 120px; }
           .certQr .qrCap b { color: #E2C06B; font-size: 11px; letter-spacing: 0.5px; }
           .certSign { position: absolute; right: 62px; top: 596px; width: 230px; text-align: center; color: #fff; }
-          .certSign img { height: 58px; filter: brightness(0) invert(1); display: block; margin: 0 auto 2px; }
+          .certSign img { height: 66px; display: block; margin: 0 auto 2px; }
           .certSign .nm { font-size: 14px; font-weight: 700; border-top: 1px solid rgba(255,255,255,0.55); padding-top: 5px; }
           .certSign .rl { font-size: 11px; color: #D5DAE8; margin-top: 1px; }
           .certMeta { position: absolute; left: 0; width: 1050px; bottom: 16px; text-align: center; font-size: 10px; letter-spacing: 0.5px; color: #D9BE75; }
@@ -893,7 +893,7 @@ const buildInternshipCertificateHtml = async (employee) => {
       </div>
 
       <div class="certSign">
-        <img src="${origin}/sign.png" alt="" onerror="this.style.visibility='hidden'" />
+        <img src="${origin}/sign-gold.png" alt="" onerror="this.style.visibility='hidden'" />
         <div class="nm">Kaaya Moses Awal</div>
         <div class="rl">Executive Director</div>
       </div>
