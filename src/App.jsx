@@ -14,6 +14,7 @@ import CeoManager from './pages/CeoManager';
 import HrManager from './pages/HrManager';
 import AccountsManager from './pages/AccountsManager';
 import SalesManager from './pages/SalesManager';
+import InternshipCertificateVerify from './pages/InternshipCertificateVerify';
 import SecretaryManager from './pages/SecretaryManager';
 import WorkerLog from './pages/WorkerLog';
 import Portals from './pages/Portals';
@@ -42,7 +43,7 @@ function App() {
             <Route path="/secretary-manager" element={<SecretaryManager/>} />
             <Route path="/worker-log" element={<WorkerLog />} />
             <Route path="/portals" element={<Portals />} />
-            
+             <Route path="/verify-certificate" element={<InternshipCertificateVerify />} />
           </Routes>
         </main>
       </div>
