@@ -547,7 +547,7 @@ const Career = () => {
       <div className="hero-banner">
         <div className="container">
           <h1>Careers & Internships</h1>
-          <p>Join Slirus Global Limited and help build the future of Uganda's digital and industrial infrastructure.</p>
+          <p>Join Slirus Global Limited and help build the future of Uganda's digital infrastructure and technology landscape.</p>
         </div>
       </div>
 
@@ -568,7 +568,7 @@ const Career = () => {
               <h3>Great Things Are Coming - Your Future Could Start Here</h3>
               <p>
                 We are not hiring at this moment, but Slirus Global Limited is growing fast across
-                technology and trade. Exceptional people are always the heart of what we build, and new roles and learning-based internships open regularly.
+                software, networking, and cybersecurity. Exceptional people are always the heart of what we build, and new roles and learning-based internships open regularly.
               </p>
               <p>
                 Keep sharpening your skills, stay curious, and be ready - the next opportunity to

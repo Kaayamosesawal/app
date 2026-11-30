@@ -320,7 +320,7 @@ const Terms = () => {
               </div>
               <h1>Terms of <span>Use</span></h1>
               <p>
-                Please review our official terms and parameters thoroughly before accessing or utilizing our platform services.
+                Please review these terms carefully before accessing or using our software platforms and IT services.
               </p>
               
               {/* Trust Badges Container */}
@@ -380,7 +380,7 @@ const Terms = () => {
             {/* Intro Header */}
             <section className="pp-section" id="intro">
               <p>
-                Welcome to <strong>Slirus Global Limited Limited</strong> (“Slirus”, “we”, “us”, or “our”).
+                Welcome to <strong>Slirus Global Limited</strong> (“Slirus”, “we”, “us”, or “our”).
               </p>
               <p>
                 By accessing or using our website <a href="https://slirus.com" style={{color: '#2563eb', textDecoration: 'underline'}}>slirus.com</a>, mobile applications, and any of our ecosystem environments, you agree explicitly to be bound by these Terms of Use. If you disagree with these stipulations, please do not interact with our platforms.
@@ -396,21 +396,22 @@ const Terms = () => {
              <div className="pp-legal-card" id="sec-about">
   <h3><i className="fas fa-info-circle"></i> 1. About Us</h3>
   <p>
-    Slirus Global Limited Limited is a Ugandan-registered technology company (URSB). We develop practical, locally relevant digital solutions that solve real challenges faced by Ugandan businesses, schools, and community organizations.
+    Slirus Global Limited is a Ugandan-registered technology company (URSB). We develop and deliver practical, locally relevant IT solutions that solve real technology challenges faced by Ugandan businesses and institutions.
   </p>
   <p>
-    Our core digital platforms are designed for the Ugandan context working reliably online and offline, on low-bandwidth networks, and on affordable devices.
+    Our platforms and services are designed for the Ugandan context, working reliably online and offline, on low-bandwidth networks, and on affordable devices.
   </p>
   <p>
-    Our flagship products include:
+    Our core IT services include:
   </p>
   <ul>
-    <li><strong>RadiExpense</strong>. Intelligent corporate expense management system for businesses</li>
-    <li><strong>RadiLearn</strong>. Complete school management and e-learning platform for academic institutions</li>
-    <li><strong>RadiLink</strong>. All-in-one membership and management platform for clubs, SACCOs, and associations</li>
+    <li><strong>Custom Software Development</strong>. Web, mobile, and enterprise applications</li>
+    <li><strong>IT Consulting &amp; Digital Transformation</strong>. IT audits, roadmaps, cloud migration, and training</li>
+    <li><strong>Network Infrastructure Management</strong>. Network design, servers, cabling, and monitoring</li>
+    <li><strong>Cybersecurity &amp; Data Protection</strong>. Security audits, endpoint protection, backup, and incident response</li>
   </ul>
   <p>
-    Built in Uganda for Uganda, Slirus is committed to creating secure, trustworthy, and easy-to-use tools that help organizations manage their operations more efficiently while maintaining the highest standards of data protection and privacy.
+    Built in Uganda for Uganda, Slirus is committed to creating secure, trustworthy, and easy-to-use technology that helps organizations operate more efficiently while maintaining the highest standards of data protection and privacy.
   </p>
 </div>
 
@@ -418,7 +419,7 @@ const Terms = () => {
               <div className="pp-legal-card" id="sec-acceptance">
                 <h3><i className="fas fa-check-double"></i> 2. Acceptance of Terms</h3>
                 <p>
-                  These Terms of Use represent a fully binding digital agreement constructed between yourself and Slirus Global Limited Limited. We hold rights to alter or modify these clauses sequentially. Your baseline engagement following adjustments constitutes formal acceptance.
+                  These Terms of Use represent a fully binding digital agreement constructed between yourself and Slirus Global Limited. We hold rights to alter or modify these clauses sequentially. Your baseline engagement following adjustments constitutes formal acceptance.
                 </p>
               </div>
 
@@ -436,34 +437,31 @@ const Terms = () => {
               {/* Card 4 */}
               <div className="pp-legal-card" id="sec-services">
   <h3><i className="fas fa-cubes"></i> 4. Our Services</h3>
-  <p>We develop and support secure, reliable digital platforms specifically built for the Ugandan market:</p>
+  <p>We deliver secure, reliable technology services and software platforms built for the Ugandan market:</p>
   <ul>
-    <li><strong>RadiExpense</strong>. Intelligent expense management system for businesses and organizations</li>
-    <li><strong>RadiLearn</strong>. Comprehensive school management and e-learning platform for academic institutions</li>
-    <li><strong>RadiLink</strong>. All-in-one membership management system for clubs, SACCOs, and associations</li>
+    <li><strong>Custom Software Development</strong>. Web applications, mobile apps, enterprise systems, and API integrations</li>
+    <li><strong>IT Consulting &amp; Digital Transformation</strong>. IT audits, transformation roadmaps, cloud migration, and corporate IT training</li>
+    <li><strong>Network Infrastructure Management</strong>. Network design, server setup, wireless and structured cabling, and 24/7 monitoring</li>
+    <li><strong>Cybersecurity &amp; Data Protection</strong>. Security audits, endpoint and network security, backup and disaster recovery, and incident response</li>
   </ul>
   <p>
-    In addition to our core products, we also offer:
+    We also build and support our own software platforms, including <strong>RadiExpense</strong>, <strong>RadiLearn</strong>, and <strong>RadiLink</strong>, together with technical support and ongoing system maintenance.
   </p>
-  <ul>
-    <li>Custom software development and enterprise IT solutions</li>
-    <li>Technical support, training, and ongoing system maintenance</li>
-  </ul>
   <p>
-    All our services are provided on an “as is” and “as available” basis, subject to the terms outlined in this Privacy Policy and our Service Level Agreements.
+    All our services are provided on an “as is” and “as available” basis, subject to these Terms and any Service Level Agreement or service contract agreed in writing.
   </p>
 </div>
 
               {/* Card 5 */}
               <div className="pp-legal-card" id="sec-conduct">
                 <h3><i className="fas fa-exclamation-triangle"></i> 5. User Responsibilities and Conduct</h3>
-                <p>By connecting to our nodes, you agree explicitly not to:</p>
+                <p>When using our platforms, networks, and services, you agree not to:</p>
                 <ul>
                   <li>Use our services for any unlawful purpose or in violation of Ugandan law</li>
                   <li>Upload or transmit viruses, malware, or harmful code</li>
                   <li>Attempt to gain unauthorized access to our systems</li>
                   <li>Infringe on any intellectual property rights</li>
-                  <li>Engage in fraud, money laundering, or any financial crime (especially on financial platforms)</li>
+                  <li>Engage in fraud, impersonation, or any other criminal activity using our platforms</li>
                   <li>Share or sell access to your account</li>
                   <li>Collect or harvest data from our platforms without permission</li>
                 </ul>

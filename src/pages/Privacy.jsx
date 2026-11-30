@@ -3,97 +3,122 @@ import Layout from '../components/Layout';
 
 const products = [
   {
-    id: "radi-expense",
-    name: "RadiExpense",
-    icon: "fas fa-receipt",
+    id: "software-dev",
+    name: "Software Development",
+    icon: "fas fa-laptop-code",
+    color: "#2563eb",
+    light: "#2563eb20",
+    tagline: "Custom web, mobile, and enterprise applications built for your organization.",
+    sections: [
+      {
+        heading: "Project & Requirements Data",
+        body: "When we build software for you, we receive requirements documents, workflows, sample data, and access details. This information is used solely to design, build, test, and support your solution."
+      },
+      {
+        heading: "Source Code & Credentials",
+        body: "Source code, API keys, and environment credentials are stored in access-controlled repositories and secret managers. Only team members assigned to your project can access them, and credentials are rotated when a project ends."
+      },
+      {
+        heading: "Test & Staging Data",
+        body: "We prefer synthetic or anonymised data for development and testing. Where real data is needed, it is limited to what is necessary, kept in protected environments, and removed once testing is complete."
+      },
+      {
+        heading: "Data Retention",
+        body: "Project files and client materials are retained for the duration of the engagement plus up to 90 days, after which they are returned, archived under your contract, or securely deleted."
+      }
+    ]
+  },
+  {
+    id: "software-platforms",
+    name: "Software Platforms",
+    icon: "fas fa-cubes",
     color: "#10b981",
     light: "#10b98120",
-    tagline: "Take full control of every shilling your business spends.",
+    tagline: "RadiExpense, RadiLearn, and RadiLink, our hosted software platforms.",
     sections: [
       {
-        heading: "Expense & Financial Data",
-        body: "RadiExpense collects business expense details, receipts, vendor information, approval workflows, and transaction metadata. This data is used solely to enable expense submission, approvals, reimbursements, and financial reporting for your organization."
+        heading: "Account & Usage Data",
+        body: "Our platforms collect account details, role assignments, audit logs, and basic usage telemetry. This data is used to authenticate users, enforce role-based access, keep the service secure, and improve reliability."
       },
       {
-        heading: "User Access & Controls",
-        body: "Only authorized personnel within your company (approvers, accountants, and finance managers) can access expense records. We enforce strict role-based access controls. Field users can submit expenses offline, with data encrypted during synchronization."
+        heading: "Customer-Controlled Data",
+        body: "Organizations remain responsible for the data they enter into our platforms, including obtaining any consents required under the Uganda Data Protection and Privacy Act. We process this data only on your instructions and to provide the service."
+      },
+      {
+        heading: "Offline Sync & Encryption",
+        body: "Data is encrypted in transit and at rest. Where a platform supports offline use, locally cached data is encrypted on the device and synchronised securely when a connection is available."
       },
       {
         heading: "Data Retention",
-        body: "Expense records are retained for the duration of your active subscription plus up to 7 years to comply with Ugandan tax and financial regulations, after which they are securely archived or deleted upon request."
-      },
-      {
-        heading: "Special Protections",
-        body: "Sensitive financial information such as bank account details is encrypted both in transit and at rest. We do not store full credit card numbers."
+        body: "Platform data is retained for the duration of your active subscription plus 90 days to allow data export. After that it is securely archived or deleted on request, subject to legal retention obligations."
       }
     ]
   },
   {
-    id: "radi-learn",
-    name: "RadiLearn",
-    icon: "fas fa-graduation-cap",
-    color: "#3b82f6",
-    light: "#3b82f620",
-    tagline: "A complete school management and e-learning system in one platform.",
+    id: "network-infra",
+    name: "Network & Infrastructure",
+    icon: "fas fa-network-wired",
+    color: "#0891b2",
+    light: "#0891b220",
+    tagline: "Network design, server management, and 24/7 monitoring.",
     sections: [
       {
-        heading: "Student & Academic Data",
-        body: "RadiLearn collects student personal information, academic records, attendance, examination results, and fee payment data. This information is processed to support admissions, academic management, reporting, and e-learning activities."
+        heading: "Network & Device Data",
+        body: "To design and manage your infrastructure we may collect network diagrams, device inventories, IP addressing, configurations, and administrative credentials. This information is used only to deliver and support the agreed service."
       },
       {
-        heading: "Parental & Guardian Access",
-        body: "Parents and guardians can access their child’s academic progress, fees, and attendance through secure parent portals. Schools are responsible for obtaining appropriate consent as required under the Uganda Data Protection and Privacy Act."
+        heading: "Monitoring & Logs",
+        body: "Monitoring tools collect system health metrics, event logs, and traffic metadata so we can detect faults and threats. We do not inspect the content of your communications unless required to investigate a security incident you have authorised."
       },
       {
-        heading: "E-Learning Activity",
-        body: "Learning activity data such as progress, quiz scores, and time spent is used only to enhance the educational experience within the platform. Student work and submissions are not used to train external AI models."
+        heading: "Remote Access",
+        body: "Remote support sessions use authenticated, encrypted channels and are limited to authorised engineers. Access is logged and revoked when it is no longer needed."
       },
       {
         heading: "Data Retention",
-        body: "Student records are retained for the duration of enrollment plus 7 years after graduation or withdrawal, in accordance with educational regulatory requirements, unless deletion is requested by the school or legal guardian."
+        body: "Monitoring and event logs are retained for up to 12 months. Configuration backups and documentation are kept for the duration of the service contract and then returned or securely deleted."
       }
     ]
   },
   {
-    id: "radi-link",
-    name: "RadiLink",
-    icon: "fas fa-users",
-    color: "#8b5cf6",
-    light: "#8b5cf620",
-    tagline: "The all-in-one platform for managing clubs, SACCOs, and associations.",
+    id: "cybersecurity",
+    name: "Cybersecurity & Consulting",
+    icon: "fas fa-shield-alt",
+    color: "#dc2626",
+    light: "#dc262620",
+    tagline: "Security audits, data protection, incident response, and IT advisory.",
     sections: [
       {
-        heading: "Membership & Contribution Data",
-        body: "RadiLink collects member personal details, contact information, contribution records, and participation history. This data is used exclusively for membership management, contributions, communications, events, and governance within your organization."
+        heading: "Assessment & Audit Data",
+        body: "Security audits, risk assessments, and IT reviews involve access to system configurations, vulnerability findings, and policy documents. Findings are treated as strictly confidential and shared only with your authorised contacts."
       },
       {
-        heading: "SACCO Financial Data",
-        body: "For SACCOs, savings, loans, and contribution data are protected with strong encryption. We provide internal tracking tools but do not act as a financial institution or store full banking credentials beyond reconciliation needs."
+        heading: "Incident & Forensic Data",
+        body: "During incident response we may collect logs, memory or disk images, and indicators of compromise. This data is handled under a documented chain of custody and used only to contain, investigate, and remediate the incident."
       },
       {
-        heading: "Communications & Events",
-        body: "Member contact details are used only for organization-approved communications such as meeting notices, event invitations, and governance updates. Members can opt out of non-essential messages directly in the platform."
+        heading: "Confidentiality of Findings",
+        body: "Reports and recommendations are delivered only to the contacts you designate. We do not disclose vulnerabilities or client information to third parties without your written consent, except where required by law."
       },
       {
         heading: "Data Retention",
-        body: "Member data is retained for the duration of active membership. Upon resignation or termination, personal data is archived or deleted according to the organization’s policies and Ugandan data protection laws."
+        body: "Assessment reports and incident records are retained for up to 3 years to support follow-up and audit needs, unless your contract requires earlier deletion. Raw forensic data is deleted within 90 days of case closure."
       }
     ]
   }
 ];
 
-
 const rights = [
-  { icon: 'fas fa-eye', title: 'Right to Access', desc: 'You may request a copy of all personal data Slirus holds about you across any of our products. We will respond within 21 days.' },
+  { icon: 'fas fa-eye', title: 'Right to Access', desc: 'You may request a copy of all personal data Slirus holds about you across our platforms and services. We will respond within 21 days.' },
   { icon: 'fas fa-pen', title: 'Right to Correct', desc: 'If your name, contact, or identity details are wrong, contact us and we will correct them within 7 business days.' },
-  { icon: 'fas fa-trash-alt', title: 'Right to Erasure', desc: 'You may request deletion of your data. We will comply unless a legal obligation (e.g. BOU 7-year rule) requires us to retain it.' },
+  { icon: 'fas fa-trash-alt', title: 'Right to Erasure', desc: 'You may request deletion of your data. We will comply unless a legal obligation (e.g. the 7-year tax record rule) requires us to retain it.' },
   { icon: 'fas fa-ban', title: 'Right to Object', desc: 'You may object to processing based on legitimate interests. We will stop unless we can show overriding grounds.' },
   { icon: 'fas fa-download', title: 'Right to Portability', desc: 'Where technically feasible, you may request your data in a machine-readable format (CSV / JSON) for transfer elsewhere.' },
   { icon: 'fas fa-hand-paper', title: 'Right to Withdraw Consent', desc: 'Where we rely on consent, you may withdraw it at any time. Withdrawal does not affect processing already carried out.' },
 ];
 
 const PrivacyPolicy = () => {
-  const [activeProduct, setActiveProduct] = useState('slirupay');
+  const [activeProduct, setActiveProduct] = useState('software-dev');
   const active = products.find(p => p.id === activeProduct);
 
   return (
@@ -473,7 +498,7 @@ const PrivacyPolicy = () => {
               </div>
               <h1>Your data.<br /><span>Our responsibility.</span></h1>
               <p>
-                This policy explains exactly what personal information Slirus Global Limited and its subsidiaries collect across every product and service, why we collect it, how we protect it, and what rights you hold under Ugandan law.
+                This policy explains exactly what personal information Slirus Global Limited collects across every software platform and IT service, why we collect it, how we protect it, and what rights you hold under Ugandan law.
               </p>
             </div>
 
@@ -488,7 +513,7 @@ const PrivacyPolicy = () => {
               </div>
               <div className="pp-meta-item">
                 <i className="fas fa-building"></i>
-                Applies to Slirus Global Limited Limited &amp; all subsidiaries
+                Applies to all Slirus Global Limited websites, platforms &amp; IT services
               </div>
             </div>
           </div>
@@ -509,10 +534,11 @@ const PrivacyPolicy = () => {
             </ul>
             <div className="pp-nav-divider"></div>
             <ul className="pp-nav-list">
-              <li><a href="#products">Our Products</a></li>
-              <li><a href="#slirupay">RadiExpense</a></li>
-              <li><a href="#slirusmanage">RadiLearn</a></li>
-              <li><a href="#slirusfashion">RadiLink</a></li>
+              <li><a href="#products">Services &amp; Platforms</a></li>
+              <li><a href="#software-dev">Software Development</a></li>
+              <li><a href="#software-platforms">Software Platforms</a></li>
+              <li><a href="#network-infra">Network &amp; Infrastructure</a></li>
+              <li><a href="#cybersecurity">Cybersecurity &amp; Consulting</a></li>
             </ul>
             <div className="pp-nav-divider"></div>
             <ul className="pp-nav-list">
@@ -535,16 +561,16 @@ const PrivacyPolicy = () => {
               
               <div className="pp-legal-card">
                 <p>
-                  <strong>Slirus Global Limited Limited</strong> is a multi-sector technology company incorporated in Uganda and operating from Lira. We are the data controller for all personal information collected through our corporate website (<strong>slirusholding.com</strong>) and across our three product subsidiaries: Slirus Technologies Limited, Slirus Financial Services Limited, and Slirus Fashion Limited.
+                  <strong>Slirus Global Limited</strong> is a Ugandan technology company incorporated in Uganda and operating from Lira. We are the data controller for all personal information collected through our corporate website (<strong>slirus.com</strong>), our software platforms, and our IT services in software development, network infrastructure, cybersecurity, and IT consulting.
                 </p>
                 <p style={{ marginBottom: 0 }}>
-                  Each subsidiary operates its own product but shares a unified data governance framework set by Slirus Global Limited. When you use SlirusPay, SlirusManage, or SlirusFashion, Slirus Global Limited Limited remains the ultimate responsible entity for how your data is handled.
+                  Whether you use one of our software platforms or engage us for an IT service, Slirus Global Limited remains the responsible entity for how your data is handled, under one unified data governance framework.
                 </p>
               </div>
 
               <div className="pp-legal-card highlight">
                 <h3><i className="fas fa-map-marker-alt"></i> Registered Address</h3>
-                <p style={{ margin: 0 }}>Slirus Global Limited Limited · Lira, Uganda · <strong>sales@slirus.com</strong> · <strong>info@slirus.com</strong></p>
+                <p style={{ margin: 0 }}>Slirus Global Limited · Lira, Uganda · <strong>sales@slirus.com</strong> · <strong>info@slirus.com</strong></p>
               </div>
             </section>
 
@@ -562,35 +588,35 @@ const PrivacyPolicy = () => {
                     <div className="pp-collect-icon"><i className="fas fa-user"></i></div>
                     <h4>Identity Data</h4>
                   </div>
-                  <p>Full name, national ID number, date of birth, passport copy (for high-value SlirusPay accounts), and a photograph or selfie for KYC verification.</p>
+                  <p>Full name, job title, and national ID number where identity verification is required for an account or contract.</p>
                 </div>
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
                     <div className="pp-collect-icon"><i className="fas fa-phone"></i></div>
                     <h4>Contact Data</h4>
                   </div>
-                  <p>Phone number, email address, physical or delivery address. Business clients additionally provide a company name, TIN, and URSB registration number.</p>
+                  <p>Phone number, email address, and physical address. Business clients additionally provide a company name, TIN, and URSB registration number.</p>
                 </div>
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
                     <div className="pp-collect-icon"><i className="fas fa-exchange-alt"></i></div>
-                    <h4>Financial &amp; Transaction Data</h4>
+                    <h4>Account &amp; Billing Data</h4>
                   </div>
-                  <p>Mobile money wallet details, agent float balances, transaction amounts, timestamps, and reference numbers generated on SlirusPay.</p>
+                  <p>Subscription and service-agreement records, invoices, and payment references for our software platforms and IT services.</p>
                 </div>
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
                     <div className="pp-collect-icon"><i className="fas fa-laptop"></i></div>
                     <h4>Technical &amp; Device Data</h4>
                   </div>
-                  <p>IP address, device type, operating system, browser version, and session logs collected automatically when you access any Slirus platform.</p>
+                  <p>IP address, device type, operating system, browser version, and session and security logs collected automatically when you access any Slirus platform.</p>
                 </div>
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
-                    <div className="pp-collect-icon"><i className="fas fa-shopping-bag"></i></div>
-                    <h4>Order &amp; Preference Data</h4>
+                    <div className="pp-collect-icon"><i className="fas fa-project-diagram"></i></div>
+                    <h4>Project &amp; Service Data</h4>
                   </div>
-                  <p>Clothing sizes, style preferences, order history, and delivery instructions collected on SlirusFashion to fulfil and personalise your orders.</p>
+                  <p>Requirements documents, system configurations, project files, and support tickets you share with us so we can deliver software, network, and security services.</p>
                 </div>
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
@@ -617,16 +643,16 @@ const PrivacyPolicy = () => {
 
               <div className="pp-legal-card">
                 <h3><i className="fas fa-cog"></i> Purpose Configurations</h3>
-                <p><strong>Service delivery:</strong> Processing transactions on SlirusPay, generating business reports in SlirusManage, and fulfilling garment orders through SlirusFashion. This is the primary reason data exists on our systems.</p>
-                <p><strong>Identity &amp; fraud prevention:</strong> Verifying who you are before granting access to financial services and flagging unusual account behaviour such as logins from new devices or rapid high-value transfers.</p>
-                <p><strong>Legal &amp; regulatory compliance:</strong> Meeting Bank of Uganda KYC and AML requirements, Uganda Revenue Authority tax reporting, and audit obligations under the Accountants Act.</p>
-                <p><strong>Customer support:</strong> Investigating disputes, correcting transaction errors, and responding to support requests using your account and transaction history.</p>
+                <p><strong>Service delivery:</strong> Building and maintaining software, operating our platforms, configuring and monitoring networks, and delivering security assessments. This is the primary reason data exists on our systems.</p>
+                <p><strong>Identity &amp; security:</strong> Verifying who you are before granting access to our platforms and flagging unusual account behaviour such as logins from new devices or repeated failed sign-in attempts.</p>
+                <p><strong>Legal &amp; regulatory compliance:</strong> Meeting our obligations under the Uganda Data Protection and Privacy Act, Uganda Revenue Authority tax reporting, and statutory audit requirements.</p>
+                <p><strong>Customer support:</strong> Investigating faults, resolving incidents, and responding to support requests using your account and service history.</p>
                 <p style={{ marginBottom: 0 }}><strong>Product improvement:</strong> Analysing aggregated, anonymised usage patterns to fix bugs and improve features. Individual-level data is not used for product analytics without your consent.</p>
               </div>
 
               <div className="pp-legal-card accent">
                 <h3><i className="fas fa-ban"></i> What We Do Not Do</h3>
-                <p style={{ margin: 0 }}>We do not sell your personal data to any third party. We do not use your data to serve targeted advertisements. We do not profile you for credit scoring outside SlirusPay's own loan-eligibility checks, which are always disclosed to you before they run.</p>
+                <p style={{ margin: 0 }}>We do not sell your personal data to any third party. We do not use your data to serve targeted advertisements. We do not build advertising or behavioural profiles of you.</p>
               </div>
             </section>
 
@@ -644,14 +670,14 @@ const PrivacyPolicy = () => {
                     <div className="pp-collect-icon"><i className="fas fa-file-contract"></i></div>
                     <h4>Contract Performance</h4>
                   </div>
-                  <p>The majority of our processing, running your SlirusPay transactions, generating SlirusManage invoices, delivering your SlirusFashion order, is necessary to perform the contract we have with you.</p>
+                  <p>The majority of our processing, operating your platform account, building your software, managing your network, or delivering your security service, is necessary to perform the contract we have with you.</p>
                 </div>
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
                     <div className="pp-collect-icon"><i className="fas fa-gavel"></i></div>
                     <h4>Legal Obligation</h4>
                   </div>
-                  <p>KYC checks, AML transaction monitoring, URA tax filings, and retention of financial records for seven years are all required by Ugandan statute.</p>
+                  <p>URA tax filings, statutory audit requirements, and retention of billing and contract records for seven years are required by Ugandan law.</p>
                 </div>
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
@@ -679,9 +705,9 @@ const PrivacyPolicy = () => {
               <p className="pp-section-subtitle">We share the minimum necessary data with a limited set of recipients, all of whom are bound by confidentiality and data processing agreements.</p>
 
               <div className="pp-legal-card">
-                <p><strong>Within the Slirus Group:</strong> Slirus Technologies, Slirus Financial Services, and Slirus Fashion operate under a shared internal data-access policy. Staff only access data relevant to their role and are bound by confidentiality agreements.</p>
-                <p><strong>Technology partners:</strong> Our cloud hosting provider, SMS gateway operator, and payment processor (for SlirusPay card transactions) receive the minimum data required to perform their function. All are under a formal Data Processing Agreement that prohibits them from using your data for any other purpose.</p>
-                <p style={{ marginBottom: 0 }}><strong>Regulators &amp; authorities:</strong> Bank of Uganda, Uganda Revenue Authority, Uganda Police, and courts of competent jurisdiction may lawfully compel disclosure. We comply with valid legal instruments and, where the law permits, will notify you before disclosing.</p>
+                <p><strong>Within Slirus:</strong> Our engineering, infrastructure, security, and support teams operate under a shared internal data-access policy. Staff and authorised contractors only access data relevant to their role and are bound by confidentiality agreements.</p>
+                <p><strong>Technology partners:</strong> Our cloud hosting provider, email and SMS gateway operators, and subscription payment processor receive the minimum data required to perform their function. All are under a formal Data Processing Agreement that prohibits them from using your data for any other purpose.</p>
+                <p style={{ marginBottom: 0 }}><strong>Regulators &amp; authorities:</strong> The Uganda Revenue Authority, Uganda Police, and courts of competent jurisdiction may lawfully compel disclosure. We comply with valid legal instruments and, where the law permits, will notify you before disclosing.</p>
               </div>
 
               <div className="pp-legal-card warning">
@@ -694,9 +720,9 @@ const PrivacyPolicy = () => {
 
             {/* ── 6. Product-Specific Tabbed Segment ── */}
             <section className="pp-section" id="products">
-              <p className="pp-section-eyebrow">6. Product-Specific Practices</p>
-              <h2>Our Three Products</h2>
-              <p className="pp-section-subtitle">Each Slirus product handles distinct data. Select a product below to read the practices that apply specifically to it.</p>
+              <p className="pp-section-eyebrow">6. Service-Specific Practices</p>
+              <h2>Our Services &amp; Platforms</h2>
+              <p className="pp-section-subtitle">Each Slirus service and platform handles distinct data. Select one below to read the practices that apply specifically to it.</p>
 
               <div className="pp-product-tabs">
                 {products.map(p => (
@@ -754,7 +780,7 @@ const PrivacyPolicy = () => {
 
               <div className="pp-legal-card warning">
                 <h3><i className="fas fa-key" style={{color:'#d97706'}}></i> Your Responsibility</h3>
-                <p style={{ margin: 0 }}>No system is impenetrable. You are responsible for keeping your SlirusPay PIN, SlirusManage password, and the device you use to access our platforms secure. Never share your login credentials with anyone, including Slirus staff, we will never ask for your PIN.</p>
+                <p style={{ margin: 0 }}>No system is impenetrable. You are responsible for keeping your passwords, API keys, access tokens, and the devices you use to access our platforms secure. Never share your login credentials with anyone, including Slirus staff, we will never ask for your password.</p>
               </div>
             </section>
 
@@ -769,24 +795,31 @@ const PrivacyPolicy = () => {
               <div className="pp-collect-grid">
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
-                    <div className="pp-collect-icon"><i className="fas fa-history"></i></div>
-                    <h4>SlirusPay Records</h4>
+                    <div className="pp-collect-icon"><i className="fas fa-cubes"></i></div>
+                    <h4>Software Platform Data</h4>
                   </div>
-                  <p>KYC documents, transaction logs, and agent agreements: <strong>7 years</strong> from the date of last activity, per Bank of Uganda directive.</p>
+                  <p>Your organization's data remains on our servers for as long as your subscription is active, plus <strong>90 days</strong> after account closure to allow data export.</p>
+                </div>
+                <div className="pp-collect-item">
+                  <div className="pp-collect-item-head">
+                    <div className="pp-collect-icon"><i className="fas fa-folder-open"></i></div>
+                    <h4>Project &amp; Client Materials</h4>
+                  </div>
+                  <p>Requirements, source materials, and credentials: duration of the engagement plus <strong>90 days</strong>, then returned or securely deleted.</p>
+                </div>
+                <div className="pp-collect-item">
+                  <div className="pp-collect-item-head">
+                    <div className="pp-collect-icon"><i className="fas fa-server"></i></div>
+                    <h4>Network &amp; Security Logs</h4>
+                  </div>
+                  <p>Monitoring and event logs: up to <strong>12 months</strong>. Incident and assessment records: up to <strong>3 years</strong>.</p>
                 </div>
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
                     <div className="pp-collect-icon"><i className="fas fa-file-invoice"></i></div>
-                    <h4>SlirusManage Business Data</h4>
+                    <h4>Contract &amp; Billing Records</h4>
                   </div>
-                  <p>Your business records remain on our servers for as long as your subscription is active, plus <strong>90 days</strong> after account closure to allow data export.</p>
-                </div>
-                <div className="pp-collect-item">
-                  <div className="pp-collect-item-head">
-                    <div className="pp-collect-icon"><i className="fas fa-box"></i></div>
-                    <h4>SlirusFashion Orders</h4>
-                  </div>
-                  <p>Order history and delivery data: <strong>3 years</strong> for warranty and return purposes. Bulk staff lists are deleted within <strong>30 days</strong> of delivery confirmation.</p>
+                  <p>Service agreements and invoices: <strong>7 years</strong> as required by Ugandan tax law.</p>
                 </div>
                 <div className="pp-collect-item">
                   <div className="pp-collect-item-head">
@@ -818,7 +851,7 @@ const PrivacyPolicy = () => {
 
               <div className="pp-legal-card highlight" style={{marginTop: 24}}>
                 <h3><i className="fas fa-envelope"></i> How to Exercise Your Rights</h3>
-                <p style={{ margin: 0 }}>Email <strong>info@slirus.com</strong> with your full name, the product you are enquiring about, and a description of your request. We will acknowledge within 5 business days and resolve within 21 days. If you are unsatisfied with our response, you may escalate to the <strong>Personal Data Protection Office of Uganda</strong>.</p>
+                <p style={{ margin: 0 }}>Email <strong>info@slirus.com</strong> with your full name, the service or platform you are enquiring about, and a description of your request. We will acknowledge within 5 business days and resolve within 21 days. If you are unsatisfied with our response, you may escalate to the <strong>Personal Data Protection Office of Uganda</strong>.</p>
               </div>
             </section>
 
@@ -846,7 +879,7 @@ const PrivacyPolicy = () => {
               <h2>Children's Privacy</h2>
               <div className="pp-legal-card">
                 <p style={{ marginBottom: 0 }}>
-                  Our services are intended for persons aged 18 and above. We do not knowingly collect or process personal data from anyone under 18. SlirusPay requires a valid national ID which confirms the holder is of legal age. If you believe a minor's data has been submitted to us, contact <strong>info@slirus.com</strong> immediately and we will delete it without delay.
+                  Our services are intended for persons aged 18 and above. We do not knowingly collect or process personal data from anyone under 18. Where identity verification is required, we rely on a valid national ID, which confirms the holder is of legal age. If you believe a minor's data has been submitted to us, contact <strong>info@slirus.com</strong> immediately and we will delete it without delay.
                 </p>
               </div>
             </section>
@@ -876,7 +909,7 @@ const PrivacyPolicy = () => {
               <p className="pp-section-subtitle">For any privacy-related question, request, or concern, reach us directly.</p>
               
               <div className="pp-contact-card">
-                <h3>Slirus Global Limited Limited, Data Privacy Team</h3>
+                <h3>Slirus Global Limited, Data Privacy Team</h3>
                 <p>We respond to all privacy queries within 5 business days. For urgent matters involving a potential data breach or unauthorised access to your account, mark your email subject line <strong>URGENT: Security</strong>.</p>
                 
                 <div className="pp-contact-grid-inner">

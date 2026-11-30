@@ -31,7 +31,7 @@ const coreService = {
       icon: 'fas fa-plug',
       title: 'API & Systems Integration',
       description:
-        'Seamless integration of third-party services, payment gateways, and legacy systems into a unified, efficient tech ecosystem.',
+        'Seamless integration of third-party services, cloud platforms, and legacy systems into a unified, efficient tech ecosystem.',
     },
   ],
 };
@@ -146,23 +146,6 @@ const otherServices = [
         description:
           'Real-time threat monitoring, rapid incident response, and post-breach forensics to contain damage and prevent recurrence.',
       },
-    ],
-  },
-];
-
-const divisions = [
-  {
-    id: 'slirus-general-trade',
-    icon: 'fas fa-exchange-alt',
-    color: '#7c3aed',
-    lightColor: '#f5f3ff',
-    borderColor: '#c4b5fd',
-    title: 'Slirus General Trade',
-    tagline: 'General trade and commerce, supported by partnerships, logistics, and professional services.',
-    description:
-      'Slirus General Trade handles any lawful business services.',
-    bullets: [
-     'All Lawful Trade Operations',
     ],
   },
 ];
@@ -476,44 +459,6 @@ const Services = () => {
                   </div>
                 ))}
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── OTHER BUSINESS DIVISIONS ── */}
-      <section className="division-section">
-        <div className="container">
-          <p className="section-label">Beyond Technology</p>
-          <h2 className="section-heading">Our Other Business Divisions</h2>
-          <p className="section-sub">
-            Slirus Global also operates in other lawful businesses, bringing the same professionalism to every sector we serve.
-          </p>
-
-          {divisions.map((division) => (
-            <div className="service-block" key={division.id} id={division.id}>
-              <div className="service-block-header">
-                <div
-                  className="service-block-icon"
-                  style={{ background: division.lightColor, border: `1px solid ${division.borderColor}` }}
-                >
-                  <i className={division.icon} style={{ color: division.color }}></i>
-                </div>
-                <div className="service-block-meta">
-                  <div className="service-block-title">{division.title}</div>
-                  <div className="service-block-tagline">{division.tagline}</div>
-                  <p className="service-block-desc">{division.description}</p>
-                </div>
-              </div>
-
-              <ul className="division-bullets">
-                {division.bullets.map((bullet, i) => (
-                  <li key={i}>
-                    <i className="fas fa-check-circle" style={{ color: division.color }}></i>
-                    <span>{bullet}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
           ))}
         </div>

@@ -7,8 +7,8 @@ const products = [
   {
     icon: 'fas fa-wallet',
     name: 'RadiExpense',
-    tag: 'Finance',
-    desc: 'Point of Sale, inventory control, and finance tools for small businesses: sales, stock, expenses, savings, and loans in one place.',
+    tag: 'Business Software',
+    desc: 'Cloud-based expense management and reporting platform with role-based access, approval workflows, and full audit trails.',
     href: '/products#radi-expense',
     color: '#2563eb',
     light: '#eff6ff',
@@ -16,8 +16,8 @@ const products = [
   {
     icon: 'fas fa-graduation-cap',
     name: 'RadiLearn',
-    tag: 'Education',
-    desc: 'A complete School ERP covering admissions, fees, results, and staff management.',
+    tag: 'Education Software',
+    desc: 'A complete school management and e-learning platform covering admissions, results, and staff administration.',
     href: '/products#radi-learn',
     color: '#059669',
     light: '#ecfdf5',
@@ -25,8 +25,8 @@ const products = [
   {
     icon: 'fas fa-network-wired',
     name: 'RadiLink',
-    tag: 'Community',
-    desc: 'Membership management, events, and communication for clubs and associations.',
+    tag: 'Community Software',
+    desc: 'Membership management, events, and communication tools for clubs and associations.',
     href: '/products#radi-link',
     color: '#7c3aed',
     light: '#f5f3ff',
@@ -66,7 +66,7 @@ const services = [
 ];
 
 const stats = [
-  { value: '3+', label: 'Business Units' },
+  { value: '4', label: 'Core IT Services' },
   { value: '50+', label: 'Projects Delivered' },
   { value: '100%', label: 'Uganda-Based Team' },
   { value: '24/7', label: 'Client Support' },
@@ -539,7 +539,7 @@ const Home = () => {
             Building Uganda's <span>Digital Future</span>, One Solution at a Time
           </h1>
           <p className="hero-p">
-            Slirus Global Limited aims to deliver an inclusive solutions in Information Technology, financial services, and industry solutions that help businesses and institutions grow with confidence in a connected world.
+            Slirus Global Limited delivers custom software development, IT consulting, network infrastructure, and cybersecurity solutions that help businesses and institutions grow with confidence in a connected world.
           </p>
           <div className="hero-actions">
             <a href="/services" className="btn-primary">
@@ -569,17 +569,17 @@ const Home = () => {
         <div className="about-layout">
           <div className="about-visual">
             <div className="about-visual-quote">
-              Uganda's transition into a digitized, financially inclusive economy starts here.
+              Uganda's digital transformation starts with reliable, secure technology.
             </div>
             <p className="about-visual-sub">
-              We operate at the intersection of technology, finance, and industry built to deliver real impact across Uganda's most critical growth sectors.
+              We engineer software, networks, and security systems built to deliver real impact for businesses and institutions across Uganda.
             </p>
           </div>
           <div className="about-text-block">
             <p className="section-eyebrow">About Slirus</p>
-            <h2 className="section-h2">A company built for Uganda's next chapter</h2>
+            <h2 className="section-h2">A technology company built for Uganda's digital future</h2>
             <p>
-              Slirus Global Limited is a multi-sector company anchoring Uganda's transition into a fully digitized, financially inclusive, and industrially self-reliant economy delivering cutting-edge solutions across technology, financial services, and fashion.
+              Slirus Global Limited is a Ugandan technology company delivering cutting-edge solutions in custom software development, IT consulting and digital transformation, network infrastructure management, and cybersecurity.
             </p>
             <div className="about-pillars">
               {[
@@ -673,7 +673,7 @@ const Home = () => {
             </div>
             <div className="career-card-title">Open Job Positions</div>
             <div className="career-card-desc">
-              Explore full-time roles in software development, sales, and finance. Be part of a team shaping Uganda's digital economy.
+              Explore full-time roles in software engineering, networking, cybersecurity, and IT support. Be part of a team shaping Uganda's digital economy.
             </div>
             <span className="career-card-cta">
               View open roles <i className="fas fa-arrow-right"></i>
@@ -685,7 +685,7 @@ const Home = () => {
             </div>
             <div className="career-card-title">Learning-Based Internship Program</div>
             <div className="career-card-desc">
-              Gain hands-on experience on real job environment. Open to all academic disciplines, students and recent graduates.
+              Gain hands-on experience in a real IT working environment. Ideal for students and recent graduates in IT, computer science, and related technical fields.
             </div>
             <span className="career-card-cta">
               Learn about the program <i className="fas fa-arrow-right"></i>
@@ -751,7 +751,7 @@ const Home = () => {
             >
               &times;
             </button>
-            <img src={POPUP_IMAGE} alt="Welcome to Slirus Global Limited: Tech. Trade. Transform." />
+            <img src={POPUP_IMAGE} alt="Welcome to Slirus Global Limited: Software, Networks and Cybersecurity" />
           </div>
         </div>
       )}

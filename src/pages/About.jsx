@@ -2,7 +2,7 @@ import React from 'react';
 import Layout from '../components/Layout';
 
 const values = [
-  { icon: 'fas fa-lightbulb', title: 'Innovation', desc: 'We embrace emerging technologies and creative thinking to solve real problems for real people.' },
+  { icon: 'fas fa-lightbulb', title: 'Innovation', desc: 'We embrace emerging technologies and engineering creativity to solve real technology problems for real organizations.' },
   { icon: 'fas fa-handshake', title: 'Integrity', desc: 'We operate with full transparency and hold ourselves accountable to every client and partner.' },
   { icon: 'fas fa-trophy', title: 'Excellence', desc: 'We set a high bar for every project we touch from code quality to client communication.' },
   { icon: 'fas fa-globe-africa', title: 'Local Impact', desc: 'Everything we build is designed to create lasting, measurable value across Uganda.' },
@@ -12,26 +12,26 @@ const pillars = [
   {
     icon: 'fas fa-laptop-code',
     name: 'Software Hub',
-    tagline: 'Digital solutions & software',
-    mandate: 'Delivers affordable, reliable, cutting-edge technology that helps businesses succeed in an increasingly competitive landscape.',
-    capabilities: ['Custom software development', 'Post-dev maintenance'],
+    tagline: 'Custom software & applications',
+    mandate: 'Designs, builds, and maintains affordable, reliable, cutting-edge software that helps businesses succeed in an increasingly competitive landscape.',
+    capabilities: ['Web & mobile application development', 'Enterprise systems & API integration', 'Post-deployment maintenance'],
     serves: 'Businesses and institutions across Uganda',
   },
   {
-    icon: 'fas fa-project-diagram',
-    name: ' IT support Hub',
-    tagline: 'Consultancy & services',
-    mandate: 'Operates frameworks that extend reliable support, services, and efficient solutions that help individuals and businesses succeed in digital ether.',
-    capabilities: ['Computer networking & Cybersecurity', 'IT consultancy'],
-    serves: 'Businesses, offices and homes',
+    icon: 'fas fa-network-wired',
+    name: 'Infrastructure Hub',
+    tagline: 'Networks, servers & support',
+    mandate: 'Designs, deploys, and manages secure network and server infrastructure, with proactive monitoring and responsive IT support.',
+    capabilities: ['Network design & structured cabling', 'Server setup & virtualization', 'Monitoring & IT support'],
+    serves: 'Businesses, offices and campuses',
   },
   {
-    icon: 'fas fa-industry',
-    name: 'General Hub',
-    tagline: 'General commerce operations',
-    mandate: 'Participates in any lawful business operations unless industry license is required otherwise as in Health, Financial, and Manufacturing businesses.',
-    capabilities: ['All Trade operations'],
-    serves: 'Institutions, retailers and consumers',
+    icon: 'fas fa-shield-alt',
+    name: 'Security & Consulting Hub',
+    tagline: 'Cybersecurity & IT advisory',
+    mandate: 'Protects digital assets through security audits, data protection, and incident response, and guides organizations through IT strategy and digital transformation.',
+    capabilities: ['Cybersecurity & data protection', 'IT audits & consultancy', 'Cloud migration & IT training'],
+    serves: 'Organizations of every size that run on technology',
   },
 ];
 
@@ -42,9 +42,9 @@ const matrixRows = [
 ];
 
 const backbone = [
-  { icon: 'fas fa-balance-scale', title: 'Governance & Strategy', desc: 'Portfolio oversight and corporate alignment across every hub.' },
-  { icon: 'fas fa-file-invoice-dollar', title: 'Finance & Compliance', desc: 'A consolidated ledger, internal controls and tax compliance.' },
-  { icon: 'fas fa-project-diagram', title: 'Operations & Design', desc: 'Product strategy, brand positioning and cross-hub synergy.' },
+  { icon: 'fas fa-balance-scale', title: 'Governance & Strategy', desc: 'Technology roadmap oversight and alignment across every hub.' },
+  { icon: 'fas fa-lock', title: 'Security & Compliance', desc: 'Secure-by-design practices and compliance with Uganda\'s data protection law.' },
+  { icon: 'fas fa-code-branch', title: 'Engineering & Delivery', desc: 'Shared engineering standards, quality assurance and dependable project delivery.' },
 ];
 
 const whyUs = [
@@ -53,7 +53,7 @@ const whyUs = [
   { icon: 'fas fa-cogs', title: 'Tailored Solutions', desc: 'No templates. Every product and service we deliver is built around your specific needs, goals, and constraints.' },
   { icon: 'fas fa-headset', title: '24/7 Support', desc: 'Our team is always reachable. We provide ongoing support and maintenance long after a project goes live.' },
   { icon: 'fas fa-shield-alt', title: 'Trusted & Reliable', desc: 'We meet deadlines, communicate clearly, and deliver what we promise every single time.' },
-  { icon: 'fas fa-layer-group', title: 'Multi-Sector Expertise', desc: 'With divisions in tech, finance, and fashion, we bring cross-industry thinking that gives our clients a unique edge.' },
+  { icon: 'fas fa-layer-group', title: 'Full-Stack IT Expertise', desc: 'From software engineering to networks and cybersecurity, one team covers your entire technology stack.' },
 ];
 
 const About = () => {
@@ -394,7 +394,7 @@ const About = () => {
           </div>
           <h1>We are <span>Slirus</span> Global</h1>
           <p>
-            A company looking forward to driving Uganda's digital transformation through technology, financial inclusion, and modern industry built on fresh thinking and professional execution.
+            A technology company driving Uganda's digital transformation through custom software, IT consulting, network infrastructure, and cybersecurity, built on fresh thinking and professional execution.
           </p>
         </div>
       </div>
@@ -412,7 +412,7 @@ const About = () => {
               Founded with a clear mission to deliver affordable, reliable, and cutting-edge technology without compromising on quality we combine technical expertise with fresh perspectives to understand each client's unique needs and transform them into scalable digital realities.
             </p>
             <p>
-              From custom software development to multi-channel transaction networks, Slirus builds the critical frameworks that empower businesses and communities across Uganda.
+              From custom software development to network infrastructure and cybersecurity, Slirus builds the critical technology frameworks that empower businesses and institutions across Uganda.
             </p>
           </div>
 
@@ -420,12 +420,12 @@ const About = () => {
             <div className="vm-card">
               <div className="vm-card-icon"><i className="fas fa-eye"></i></div>
               <h3>Our Vision</h3>
-              <p>To be a leading Ugandan enterprise, recognized across Africa and beyond, where technology, trade, and transformation come together to build a more prosperous, innovative, and connected Uganda.</p>
+              <p>To be a leading Ugandan technology company, recognized across Africa and beyond, where innovation, engineering excellence, and security come together to build a more prosperous and connected Uganda.</p>
             </div>
             <div className="vm-card">
               <div className="vm-card-icon"><i className="fas fa-bullseye"></i></div>
               <h3>Our Mission</h3>
-              <p>To harness technology, drive trade, and transform communities by delivering software and digital solutions that are affordable, reliable, and built on fresh thinking and professional execution.</p>
+              <p>To harness technology and transform organizations by delivering software, infrastructure, and security solutions that are affordable, reliable, and built on fresh thinking and professional execution.</p>
             </div>
           </div>
         </div>
@@ -470,7 +470,7 @@ const About = () => {
           <p className="about-eyebrow-small">How We Operate</p>
           <h2 className="about-h2">The Pillars of Slirus</h2>
           <p className="pillars-sub">
-            Moving away from centralized management to dedicated operational hubs powering Uganda's next economy.
+            Dedicated technology hubs working together to power Uganda's digital economy.
           </p>
         </div>
 
@@ -526,7 +526,7 @@ const About = () => {
       {/* ── CTA ── */}
       <div className="about-cta">
         <h2>Slirus Global Inbound</h2>
-        <p>Connect with Slirus Global on LinkedIn and GitHub to explore partnerships, collaborations, and opportunities across software, finance, and other inquiries.</p>
+        <p>Connect with Slirus Global on LinkedIn and GitHub to explore partnerships, collaborations, and opportunities across software development, IT consulting, infrastructure, and cybersecurity.</p>
         <div className="about-cta-btns">
           {/* TODO: replace "#" with the LinkedIn link */}
           <a href="https://www.linkedin.com/in/slirus-global-limited-216a17449/" className="btn-white" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
