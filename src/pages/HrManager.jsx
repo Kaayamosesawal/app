@@ -763,9 +763,16 @@ const generateCertificateNumber = (employee) => {
   return `SH-CERT-${code}-${rand}`;
 };
 
-// Creates (first time) or reuses (re-print) the intern's certificate record and returns its number.
+// Issue-once: the first time HR generates an intern's certificate the record (number + every detail printed on it,
+// including the issue date) is saved and frozen. Every later "Certificate" click just re-opens that saved record,
+// so the number, dates and wording never change.
 const registerInternshipCertificate = async (employee, { name, startIso, endIso }) => {
-  const details = {
+  const existing = await getDocs(query(collection(db, CERT_COLLECTION), where('employeeId', '==', employee.id), limit(1)));
+  if (!existing.empty) return { ...existing.docs[0].data(), certNo: existing.docs[0].id };
+
+  const certNo = generateCertificateNumber(employee);
+  const record = {
+    certNo,
     employeeId: employee.id,
     name,
     department: employee.department || '',
@@ -773,16 +780,11 @@ const registerInternshipCertificate = async (employee, { name, startIso, endIso 
     focusArea: employee.internFocusArea || '',
     startDate: startIso,
     endDate: endIso,
+    issueDate: new Date().toISOString().slice(0, 10),
+    issuedBy: auth.currentUser?.email || '',
   };
-  const existing = await getDocs(query(collection(db, CERT_COLLECTION), where('employeeId', '==', employee.id), limit(1)));
-  if (!existing.empty) {
-    const ref = existing.docs[0].ref;
-    await updateDoc(ref, details); // keep the same number, refresh details if the record changed
-    return existing.docs[0].id;
-  }
-  const certNo = generateCertificateNumber(employee);
-  await setDoc(doc(db, CERT_COLLECTION, certNo), { ...details, certNo, issuedAt: serverTimestamp(), issuedBy: auth.currentUser?.email || '' });
-  return certNo;
+  await setDoc(doc(db, CERT_COLLECTION, certNo), { ...record, issuedAt: serverTimestamp() });
+  return record;
 };
 
 const certIsoDate = (ts) => {
@@ -824,22 +826,24 @@ const certSealSvg = () => {
 // meant to be kept and shared by the intern, not filed for compliance.
 const buildInternshipCertificateHtml = async (employee) => {
   const origin = window.location.origin;
-  const name = employeeFullName(employee);
-  const firstName = employee?.firstName || name.split(' ')[0] || 'The intern';
   const startRaw = employee.contractStart || employee.hireDate;
   const endRaw = employee.contractEnd || new Date();
-  const issueDate = fmtDate(new Date());
 
   // Register the certificate in Firestore. Only certificate numbers created here
   // exist, so only they can open the public page the QR code points to.
-  const certNo = await registerInternshipCertificate(employee, {
-    name, startIso: certIsoDate(startRaw), endIso: certIsoDate(endRaw),
+  const rec = await registerInternshipCertificate(employee, {
+    name: employeeFullName(employee), startIso: certIsoDate(startRaw), endIso: certIsoDate(endRaw),
   });
+  const name = rec.name;
+  const firstName = name.split(' ')[0] || 'The intern';
+  const certNo = rec.certNo;
+  // From here on print ONLY what was saved at first issue (later edits to the employee never alter it).
+  const issueDate = fmtDate(rec.issueDate || rec.issuedAt);
   const verifyUrl = `${origin}${CERT_VERIFY_PATH}?c=${encodeURIComponent(certNo)}`;
   const qrImg = await QRCode.toDataURL(verifyUrl, { width: 400, margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0B1F4D', light: '#FFFFFF' } });
 
   const nameSize = name.length > 30 ? 32 : name.length > 22 ? 38 : 46;
-  const position = employee.position || 'a Learning-Based Intern';
+  const position = rec.position || 'a Learning-Based Intern';
 
   return `
     <div class="certPage">
@@ -874,14 +878,14 @@ const buildInternshipCertificateHtml = async (employee) => {
       <div class="certCenter" style="top:360px;">
         <p class="certBody">
           In recognition of the successful completion of the <strong>Learning-Based Internship Programme</strong> as
-          <strong>${certEsc(position)}</strong> in the <strong>${certEsc(employee.department)}</strong>
-          department${employee.internFocusArea ? `, with a focus on <strong>${certEsc(employee.internFocusArea)}</strong>,` : ''}
+          <strong>${certEsc(position)}</strong> in the <strong>${certEsc(rec.department)}</strong>
+          department${rec.focusArea ? `, with a focus on <strong>${certEsc(rec.focusArea)}</strong>,` : ''}
           at <strong>${certEsc(COMPANY_INFO.name)}</strong>. Through structured training, mentorship, and supervised
           hands-on assignments, ${certEsc(firstName)} demonstrated commendable dedication, professionalism, and a genuine
           eagerness to learn. We extend our sincere appreciation for the commitment and wish you continued success in all your future endeavors.
         </p>
       </div>
-      <div class="certCenter" style="top:556px;"><p class="certDates">from <strong>${certLongDate(startRaw)}</strong> - <strong>${certLongDate(endRaw)}</strong></p></div>
+      <div class="certCenter" style="top:556px;"><p class="certDates">from <strong>${certLongDate(rec.startDate)}</strong> - <strong>${certLongDate(rec.endDate)}</strong></p></div>
 
       <div class="certQr">
         <div class="qrBox"><img src="${qrImg}" alt="QR code" /></div>
