@@ -8,7 +8,7 @@ const products = [
     icon: 'fas fa-wallet',
     name: 'RadiExpense',
     tag: 'Business Software',
-    desc: 'Cloud-based expense management and reporting platform with role-based access, approval workflows, and full audit trails.',
+    desc: 'Cloud-based POS, Inventory management and reporting platform with role-based access, approval workflows, and full audit trails.',
     href: '/products#radi-expense',
     color: '#2563eb',
     light: '#eff6ff',
@@ -72,13 +72,41 @@ const stats = [
   { value: '24/7', label: 'Client Support' },
 ];
 
+// ── Cookie consent helpers ──
+const COOKIE_CONSENT_KEY = 'slirus_cookie_consent'; // 'allowed' | 'declined'
+
+const readCookieConsent = () => {
+  try {
+    return (
+      window.localStorage.getItem(COOKIE_CONSENT_KEY) ||
+      window.sessionStorage.getItem(COOKIE_CONSENT_KEY) ||
+      null
+    );
+  } catch (e) {
+    return null;
+  }
+};
+
+// Removes every cookie that JavaScript is allowed to touch (not HttpOnly ones)
+const clearBrowserCookies = () => {
+  const expired = 'expires=Thu, 01 Jan 1970 00:00:00 GMT';
+  const host = window.location.hostname;
+  document.cookie.split(';').forEach((c) => {
+    const name = c.split('=')[0].trim();
+    if (!name) return;
+    document.cookie = `${name}=; ${expired}; path=/`;
+    document.cookie = `${name}=; ${expired}; path=/; domain=${host}`;
+    document.cookie = `${name}=; ${expired}; path=/; domain=.${host}`;
+  });
+};
+
 const Home = () => {
-  // ── Welcome poster pop-up (auto-closes after 5 seconds) ──
+  // ── Welcome poster pop-up (auto-closes after 3 seconds) ──
   const POPUP_IMAGE = '/Banner-2.png'; // image in /public
   const [showPopup, setShowPopup] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowPopup(false), 15000);
+    const timer = setTimeout(() => setShowPopup(false), 3000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -88,6 +116,25 @@ const Home = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [showPopup]);
+
+  // ── Cookie preference card (appears after the welcome poster closes) ──
+  const PRIVACY_URL = 'https://slirus.com/privacy#your-rights';
+  const [cookieConsent, setCookieConsent] = useState(readCookieConsent);
+  const showCookieCard = !showPopup && !cookieConsent;
+
+  const handleAllowCookies = () => {
+    try { window.localStorage.setItem(COOKIE_CONSENT_KEY, 'allowed'); } catch (e) {}
+    setCookieConsent('allowed');
+  };
+
+  const handleDeclineCookies = () => {
+    clearBrowserCookies();
+    try { window.localStorage.removeItem(COOKIE_CONSENT_KEY); } catch (e) {}
+    // Remembered for this browser session only, so the card does not reappear
+    // on every page. Nothing is persisted after the tab is closed.
+    try { window.sessionStorage.setItem(COOKIE_CONSENT_KEY, 'declined'); } catch (e) {}
+    setCookieConsent('declined');
+  };
 
   return (
     <Layout>
@@ -752,6 +799,98 @@ const Home = () => {
               &times;
             </button>
             <img src={POPUP_IMAGE} alt="Welcome to Slirus Global Limited: Software, Networks and Cybersecurity" />
+          </div>
+        </div>
+      )}
+
+      {/* ── Cookie Preference Card (closes only via Allow / Decline) ── */}
+      {showCookieCard && (
+        <div
+          className="cookie-card"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="cookie-card-title"
+          aria-describedby="cookie-card-desc"
+        >
+          <style>{`
+            .cookie-card {
+              position: fixed; z-index: 9998;
+              left: 20px; bottom: 20px;
+              width: min(420px, calc(100vw - 40px));
+              background: white; color: #334155;
+              border: 1px solid #e2e8f0; border-radius: 16px;
+              padding: 22px;
+              box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+              animation: cookieCardIn 0.35s ease;
+            }
+            .cookie-card-head {
+              display: flex; align-items: center; gap: 10px;
+              margin-bottom: 10px;
+            }
+            .cookie-card-icon {
+              width: 36px; height: 36px; border-radius: 10px;
+              background: #eff6ff; color: #2563eb;
+              display: flex; align-items: center; justify-content: center;
+              font-size: 17px; flex-shrink: 0;
+            }
+            .cookie-card-title {
+              font-size: 17px; font-weight: 800; color: #0f172a; margin: 0;
+            }
+            .cookie-card-text {
+              font-size: 14px; line-height: 1.65; color: #64748b;
+              margin: 0 0 16px;
+            }
+            .cookie-card-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+            .cookie-btn {
+              flex: 1 1 0; min-width: 110px;
+              padding: 11px 16px; border-radius: 10px;
+              font-size: 14px; font-weight: 700;
+              font-family: inherit; text-align: center;
+              text-decoration: none; cursor: pointer;
+              transition: background 0.2s, transform 0.2s, border-color 0.2s;
+            }
+            .cookie-btn:hover { transform: translateY(-1px); }
+            .cookie-btn.allow { background: #2563eb; color: white; border: 1px solid #2563eb; }
+            .cookie-btn.allow:hover { background: #1d4ed8; }
+            .cookie-btn.decline { background: white; color: #334155; border: 1px solid #cbd5e1; }
+            .cookie-btn.decline:hover { background: #f8fafc; border-color: #94a3b8; }
+            .cookie-btn.policy {
+              flex-basis: 100%;
+              background: #f8fafc; color: #2563eb; border: 1px solid #e2e8f0;
+            }
+            .cookie-btn.policy:hover { background: #eff6ff; border-color: #bfdbfe; }
+            @keyframes cookieCardIn {
+              from { opacity: 0; transform: translateY(16px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+            @media (max-width: 480px) {
+              .cookie-card { left: 12px; bottom: 12px; width: calc(100vw - 24px); padding: 18px; }
+            }
+          `}</style>
+
+          <div className="cookie-card-head">
+            <div className="cookie-card-icon"><i className="fas fa-cookie-bite"></i></div>
+            <h3 className="cookie-card-title" id="cookie-card-title">Your cookie preference</h3>
+          </div>
+          <p className="cookie-card-text" id="cookie-card-desc">
+            We use cookies to remember your preferences and improve your experience on Slirus Global.
+            If you decline, we won't save cookies, and you can still browse every page of the site.
+          </p>
+          <div className="cookie-card-actions">
+            <button type="button" className="cookie-btn allow" onClick={handleAllowCookies}>
+              Allow
+            </button>
+            <button type="button" className="cookie-btn decline" onClick={handleDeclineCookies}>
+              Decline
+            </button>
+            <a
+              href={PRIVACY_URL}
+              className="cookie-btn policy"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Privacy Policy
+            </a>
           </div>
         </div>
       )}
