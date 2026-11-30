@@ -149,7 +149,7 @@ const SALARIED_JOBS = [
     description:
       'We are hiring an IT Junior Officer to provide day-to-day IT support, help maintain networks and equipment, and assist the IT Lead Officer in keeping our systems running smoothly and securely.',
     qualifications: [
-      "Diploma or Bachelor's Degree in Information Technology, Computer Science, Networking, or a related field.",
+      "Certificate or Diploma in Information Technology, Computer Science, Networking, or a related field.",
       'Good knowledge of computer hardware, operating systems, and basic networking.',
       'Entry-level certifications such as CompTIA A+ or CCNA are an advantage.',
     ],
@@ -211,7 +211,7 @@ const SALARIED_JOBS = [
     description:
       'We are hiring a Junior Accounts Officer to support daily bookkeeping, record transactions accurately, and assist the Lead Accounts Officer with reporting and tax compliance.',
     qualifications: [
-      "Diploma or Bachelor's Degree in Accounting, Finance, or Business Administration.",
+      "Certificate or Diploma in Accounting, Finance, or Business Administration.",
       'Good working knowledge of Excel and basic accounting software.',
       'CPA or ACCA studies in progress are an advantage.',
     ],
@@ -241,8 +241,8 @@ const SALARIED_JOBS = [
     description:
       'We are looking for a polished and organised Receptionist to be the first point of contact for our clients and visitors, manage calls and correspondence, and keep the front office running smoothly.',
     qualifications: [
-      'Diploma or Bachelor’s Degree in Secretarial Studies, Office Administration, Business Administration, or a related field.',
-      'Proficiency in Microsoft Office (Word, Excel, Outlook).',
+      'Certificate or Diploma in Secretarial Studies, Office Administration, Business Administration, or a related field.',
+      'Proficiency in Computer Skills.',
       'Excellent verbal and written communication skills in English.',
     ],
     experience: [
@@ -271,7 +271,7 @@ const SALARIED_JOBS = [
     description:
       'We are seeking a friendly and dependable Support Officer to assist our clients and staff, handle inquiries, and provide general office and customer support across the company.',
     qualifications: [
-      'Certificate, Diploma, or Degree in Business Administration, Communications, Information Technology, or a related field.',
+      'S.6 Certificate or S.4 Certificate.',
       'Good communication skills in English; knowledge of local languages is an advantage.',
       'Basic computer skills.',
     ],
@@ -279,11 +279,10 @@ const SALARIED_JOBS = [
       'No prior experience required; experience in customer service or office support is an added advantage.',
     ],
     responsibilities: [
-      'Respond to customer inquiries by phone, email, and in person.',
-      'Record customer requests and follow up until they are resolved.',
       'Provide general office and administrative support to departments.',
       'Run errands and assist with deliveries and basic logistics when required.',
       'Escalate issues to the right department when needed.',
+      'Manage the Estate, Yard, and General sanitation of the premises.',
     ],
   },
 

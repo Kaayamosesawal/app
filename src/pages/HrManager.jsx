@@ -34,8 +34,9 @@
  *    by Firestore Rules — with a browser-side PDF export (jsPDF).
  *
  * Branding on generated documents (ID card, Contract, Appointment Letter,
- * Pay Slip, Certificate of Completion) uses the company logo at
- * `/Slirus.png` in the public folder —
+ * Pay Slip, Certificate of Internship) uses the company logo at
+ * `/Slirus.png` in the public folder (certificate also uses
+ * `/Slirus-2.png` as watermark and `/sign.png` as the Executive Director's signature) —
  * place it there before generating real documents. The ID card's QR code
  * is rendered with the `qrcode` npm package (`npm install qrcode`).
  *
@@ -47,7 +48,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { db, auth } from '../firebase/firebase';
 import {
   collection, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
-  onSnapshot, query, where, orderBy, limit, serverTimestamp, Timestamp, writeBatch, getDocFromServer,
+  onSnapshot, query, where, orderBy, limit, serverTimestamp, Timestamp, writeBatch, getDocFromServer, getDocs,
 } from 'firebase/firestore';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import Layout from '../components/Layout';
@@ -59,7 +60,7 @@ import {
 // The Letter of Appointment is CREATED by Admin.jsx (CEO/Admin) after the in-person interview.
 // HR can only DOWNLOAD it — the same PDF the applicant received by email. JOB_GRADES also lives in
 // that shared file now, so Admin and HR always quote the same salary.
-import { JOB_GRADES, LETTER_COLLECTION, downloadAppointmentLetter, letterToEmployeeDraft } from '../utils/appointmentLetter';
+import { LETTER_COLLECTION, downloadAppointmentLetter, letterToEmployeeDraft } from '../utils/appointmentLetter';
 // The Contract of Employment and the Service Agreement are now jsPDF documents (same letterhead/layout as the appointment letter);
 // the termination-notice table is written as a statement.
 import { downloadEmploymentContract, downloadServiceAgreement } from '../utils/employmentContract';
@@ -209,7 +210,27 @@ const slipWithBank = (p, employees) => {
   };
 };
 
-// JOB_GRADES (the salary table) is imported from utils/appointmentLetter.js — shared with Admin.jsx.
+// JOB_GRADES (the salary table) and OFFICIAL_POSITIONS (the job titles) mirror careerTracks.js — the single
+// source of truth for the approved positions. KEEP IN SYNC with SALARIED_JOBS there (grade, title, salaryAmount)
+// and with validJobGrade() in firestore.rules.
+// Grade code families: SSD = Software, SID = IT, SAD = Accounts, SSO = Reception, SSE = Support.
+// Within a family -1 is the lead / senior grade and -2 the junior grade (promotion = -2 -> -1).
+const JOB_GRADES = [
+  { code: 'SSD-1', title: 'Software Lead Engineer',  baseSalary: 800000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SSD-2', title: 'Software Junior Officer', baseSalary: 630000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SID-1', title: 'IT Lead Officer',         baseSalary: 750000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SID-2', title: 'IT Junior Officer',       baseSalary: 610000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SAD-1', title: 'Lead Accounts Officer',   baseSalary: 700000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SAD-2', title: 'Junior Accounts Officer', baseSalary: 550000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SSO-1', title: 'Receptionist',            baseSalary: 550000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+  { code: 'SSE-1', title: 'Support Officer',         baseSalary: 300000, welfare: 0, weeklyAllowance: 0, bonuses: 0 },
+];
+// Official job titles. The part-time Corporate Lawyer has no job grade or monthly salary (not on the payroll scale).
+const OFFICIAL_POSITIONS = [
+  ...JOB_GRADES.map(g => ({ title: g.title, grade: g.code })),
+  { title: 'Corporate Lawyer (Part-time)', grade: '' },
+];
+const officialTitleForGrade = (code) => OFFICIAL_POSITIONS.find(p => p.grade && p.grade === code)?.title || '';
 
 // Uganda monthly PAYE bands, in force from 1 July 2026 (Income Tax (Amendment) Act 2026):
 //   0 - 335,000          nil
@@ -220,7 +241,7 @@ const slipWithBank = (p, employees) => {
 // The 335,001-410,000 band is 20%, not 10%: the 2026 Act lifted the tax-free threshold from 235,000
 // to 335,000, which absorbed the OLD 10% band (235,000-335,000); it did not make the next band 10%.
 // Using 10% (and the matching 7,500 / 26,250 bases) under-withholds PAYE by UGX 7,500 a month for
-// every employee earning more than UGX 410,000 - i.e. SHR-G2 and SHR-G3. PAYE is charged on TOTAL
+// every employee earning more than UGX 410,000 - i.e. every grade except SSE-1. PAYE is charged on TOTAL
 // monthly cash pay (basic + every cash allowance); the employee's NSSF is NOT deductible for PAYE.
 // Re-confirm the bands against the URA PAYE schedule before each financial year.
 const computeTax = (gross) => {
@@ -281,8 +302,9 @@ const gradeBreakdown = (grade) => {
 // If a cash allowance IS ever contractually payable, set the flag below: it is then added
 // to gross pay and attracts PAYE and NSSF like any other cash emolument.
 // Basic salary follows the job grade (JOB_GRADES.baseSalary in utils/appointmentLetter.js:
-// SHR-G1 150,000 / SHR-G2 450,000 / SHR-G3 650,000). SHR-G1 is under the UGX 335,000 tax-free band
-// (PAYE 0); SHR-G2 and SHR-G3 are above it, so PAYE is withheld every month.
+// SSD-1 800,000 / SSD-2 630,000 / SID-1 750,000 / SID-2 610,000 / SAD-1 700,000 / SAD-2 550,000 /
+// SSO-1 550,000 / SSE-1 300,000). SSE-1 is under the UGX 335,000 tax-free band (PAYE 0); every other
+// grade is above it, so PAYE is withheld every month.
 const PAYROLL_CASH_ALLOWANCES_ENABLED = false;
 
 // Used by the payroll run, pay slips and the Salary Structure table. gradeBreakdown() above
@@ -326,12 +348,9 @@ const isInternContract = (type) => type === INTERN_CONTRACT_TYPE || type === 'In
 const INTERNSHIP_DURATION_WEEKS = 10;
 const INTERN_STATUSES = ['Currently enrolled', 'Recent graduate'];
 // Mirrors the "Area you want to learn in" options on the careers Apply form.
+// (careerTracks.js → INTERNSHIP.extraFields 'focusArea'; keep the two lists identical.)
 const INTERNSHIP_FOCUS_AREAS = [
-  'Software Development', 'Cybersecurity & Cloud',
-  'Fashion Design & Production', 'E-commerce & Retail',
-  'Agronomy & Farm Advisory', 'Agro-inputs & Machinery', 'Produce Handling & Quality',
-  'Sales & Marketing', 'Logistics & Import/Export',
-  'Accounts & Finance', 'Administration & Secretarial', 'Customer Support',
+  'Software Development', 'IT Support & Networking', 'Cybersecurity & Cloud', 'Accounts & Finance',
 ];
 const addWeeksISO = (isoDate, weeks) => {
   const d = new Date(isoDate);
@@ -411,17 +430,43 @@ const daysBetween = (a, b) => {
   return Math.round((B.setHours(0,0,0,0) - A.setHours(0,0,0,0)) / 86400000);
 };
 
+// ── Payroll teams (the Payroll & Grades summary table) ─────────────────────
+// Who is on the salaried payroll for a period. Used by the payroll run AND the team summary table, so the
+// headcount shown always equals the number of pay slips a run would produce.
+const isOnPayrollFor = (e, periodEnd) => {
+  if ((e.status || 'active') !== 'active') return false;
+  if (isInternContract(e.contractType)) return false;
+  if (e.engagementType === 'Independent Contractor') return false;
+  if (['expired', 'terminated', 'resigned'].includes(deriveContractStatus(e))) return false;
+  const hired = toDateObj(e.hireDate);
+  if (hired && hired > periodEnd) return false;
+  return true;
+};
+const PAYROLL_TEAM_ROWS = [
+  { key: 'sw-lead',  label: 'Software: Lead Engineer',         grade: 'SSD-1' },
+  { key: 'sw-jr',    label: 'Software: Junior Officers',       grade: 'SSD-2' },
+  { key: 'it-lead',  label: 'Printery: Lead Officer',          grade: 'SID-1' },
+  { key: 'it-jr',    label: 'Printery: Junior Officers',       grade: 'SID-2' },
+  { key: 'acc-lead', label: 'Legal/Accounts: Lead Accounts',   grade: 'SAD-1' },
+  { key: 'acc-jr',   label: 'Legal/Accounts: Junior Accounts', grade: 'SAD-2' },
+  { key: 'reception',label: 'Legal/Accounts: Receptionist',    grade: 'SSO-1' },
+  { key: 'support',  label: 'Support',                         grade: 'SSE-1' },
+];
+
 const gradeByCode = (code) => JOB_GRADES.find(g => g.code === code) || null;
-const nextGrade = (code) => {
-  const cur = gradeByCode(code);
-  if (!cur) return null;
-  return JOB_GRADES.find(g => g.level === cur.level + 1) || null;
+// Promotion / demotion moves within the same career line (grade family): SSD-2 -> SSD-1 is a promotion.
+// SSO-1 and SSE-1 are single-grade lines, so they have nothing to move to.
+const gradeParts = (code) => {
+  const m = /^([A-Z]+)-(\d+)$/.exec(code || '');
+  return m ? { family: m[1], rank: Number(m[2]) } : null;
 };
-const prevGrade = (code) => {
-  const cur = gradeByCode(code);
-  if (!cur) return null;
-  return JOB_GRADES.find(g => g.level === cur.level - 1) || null;
+const gradeInLine = (code, rankShift) => {
+  const cur = gradeParts(code);
+  if (!cur || !gradeByCode(code)) return null;
+  return JOB_GRADES.find(g => { const q = gradeParts(g.code); return q && q.family === cur.family && q.rank === cur.rank + rankShift; }) || null;
 };
+const nextGrade = (code) => gradeInLine(code, -1);
+const prevGrade = (code) => gradeInLine(code, +1);
 
 // Contract status is derived on the client from the last manual state +
 // the contract end date, so "Expiring Soon" and "Expired" update themselves
@@ -622,135 +667,234 @@ const buildInternshipPlacementLetterHtml = (employee) => {
 // ─── Digital Pay Slip ─────────────────────────────────────────────────────
 // Generated as a branded PDF by downloadPayslipPdf() in utils/financePdfs.js.
 
-// ─── Certificate of Completion — Learning-Based Internship (landscape, decorative) ─────────────────────
-// Deliberately a separate popup window (not openPrintWindow) because a
-// certificate needs a landscape page, an ornamental border, and script/serif
-// display fonts rather than the contract letterhead layout. Google Fonts are
-// loaded inside the popup itself so the main app bundle stays untouched.
+// ─── Certificate of Internship — Learning-Based Internship (landscape, decorative) ─────────────────────
+// Deliberately a separate popup window (not openPrintWindow) because the
+// certificate needs a landscape page, a navy/gold layout and display fonts
+// rather than the contract letterhead layout. Google Fonts are loaded inside
+// the popup itself so the main app bundle stays untouched.
+// `bodyHtml` may be a string or a Promise<string> (the QR code is generated
+// asynchronously). The window is opened synchronously so pop-up blockers allow it.
 const openCertificateWindow = (title, bodyHtml) => {
-  const win = window.open('', '_blank', 'width=1100,height=800');
+  const win = window.open('', '_blank', 'width=1150,height=860');
   if (!win) { alert('Please allow pop-ups to download this document.'); return; }
-  win.document.write(`
+  win.document.write('<html><body style="font-family:Arial,sans-serif;padding:40px;color:#1A3C5E;">Preparing certificate…</body></html>');
+  Promise.resolve(bodyHtml).then((html) => {
+    win.document.open();
+    win.document.write(`
     <html>
       <head>
         <title>${title}</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
         <style>
-          * { box-sizing: border-box; }
-          @page { size: landscape; margin: 0; }
+          * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          @page { size: 1050px 742px; margin: 0; }
           html, body { margin: 0; padding: 0; }
           body {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            color: #2A2A2A;
-            background: #EFEAE0;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            min-height: 100vh;
-            padding: 24px 0 90px;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #2A2A2A; background: #D9DCE1;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 24px 0 70px;
           }
-          .certPage {
-            width: 1050px; height: 740px;
-            background: #FFFDF9;
-            position: relative;
-            box-shadow: 0 6px 30px rgba(0,0,0,0.15);
-            flex-shrink: 0;
-          }
-          .certBorderOuter { position: absolute; inset: 18px; border: 2px solid #7C3AED; }
-          .certBorderInner { position: absolute; inset: 26px; border: 1px solid #C7A008; }
-          .corner { position: absolute; width: 46px; height: 46px; border: 3px solid #C7A008; }
-          .corner.tl { top: 22px; left: 22px; border-right: none; border-bottom: none; }
-          .corner.tr { top: 22px; right: 22px; border-left: none; border-bottom: none; }
-          .corner.bl { bottom: 22px; left: 22px; border-right: none; border-top: none; }
-          .corner.br { bottom: 22px; right: 22px; border-left: none; border-top: none; }
-          .certInner {
-            position: relative; height: 100%;
-            display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-            padding: 44px 70px 28px; text-align: center;
-          }
-          .certLogo { height: 52px; margin-bottom: 6px; }
-          .certCompany { font-family: 'Playfair Display', Georgia, serif; font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: #1A3C5E; margin: 0; }
-          .certKicker { font-family: Arial, Helvetica, sans-serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #7C3AED; margin: 18px 0 4px; }
-          .certTitle { font-family: 'Playfair Display', Georgia, serif; font-size: 38px; font-weight: 700; color: #1A3C5E; margin: 0 0 4px; letter-spacing: 1px; }
-          .certRule { width: 120px; height: 2px; background: #C7A008; margin: 10px auto 20px; }
-          .certPresented { font-family: Arial, Helvetica, sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #7A8A9A; margin: 0 0 6px; }
-          .certName { font-family: 'Great Vibes', cursive; font-size: 50px; color: #7C3AED; margin: 0 0 14px; line-height: 1; }
-          .certBody { font-size: 17.5px; line-height: 1.7; color: #3A3A3A; max-width: 690px; margin: 0 auto; }
-          .certBody strong { color: #1A3C5E; }
-          .certFooter { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; max-width: 780px; margin-top: auto; padding-top: 24px; }
-          .certSig { text-align: center; width: 220px; font-family: Arial, Helvetica, sans-serif; }
-          .certSigLine { border-top: 1px solid #1A1A1A; margin-bottom: 6px; padding-top: 6px; font-size: 12px; font-weight: 700; color: #1A3C5E; min-height: 14px; }
-          .certSigRole { font-size: 10.5px; color: #7A8A9A; text-transform: uppercase; letter-spacing: 1px; }
-          .certSeal { width: 76px; height: 76px; border-radius: 50%; border: 2.5px solid #C7A008; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', Georgia, serif; font-size: 9.5px; color: #C7A008; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.3; text-align: center; margin: 0 auto 6px; }
-          .certMeta { font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: #9AAAB8; margin-top: 16px; letter-spacing: 0.4px; }
-          .no-print { font-family: Arial, Helvetica, sans-serif; margin-top: 22px; }
+          .certPage { width: 1050px; height: 742px; background: #FFFFFF; position: relative; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,0.22); flex-shrink: 0; }
+          .abs { position: absolute; }
+          .certWatermark { position: absolute; left: 50%; top: 47%; width: 430px; transform: translate(-50%, -50%); opacity: 0.09; pointer-events: none; }
+          .certBg { position: absolute; inset: 0; width: 100%; height: 100%; }
+          .certHeader { position: absolute; top: 38px; left: 0; width: 790px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+          .certHeader img { height: 46px; }
+          .certHeader .sep { width: 1px; height: 40px; background: #B9C0CC; }
+          .certHeader .org { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #1B2F5F; line-height: 1.4; font-weight: 700; text-align: left; }
+          .certCenter { position: absolute; left: 0; width: 1050px; text-align: center; }
+          .certTitle { font-family: 'Cinzel', 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 62px; letter-spacing: 3px; margin: 0; line-height: 1;
+            background: linear-gradient(180deg, #D9B15B 0%, #A8741F 55%, #C99A3B 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+          .certScript { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 700; font-size: 38px; color: #A8741F; margin: 0; line-height: 1.1; }
+          .certPresented { font-size: 15px; color: #444; margin: 0; letter-spacing: 0.3px; }
+          .certName { font-weight: 700; color: #2A2A2A; margin: 0; line-height: 1.1; }
+          .certNameLine { height: 1px; background: #777; width: 540px; margin: 0 auto; }
+          .certBody { font-size: 15.5px; line-height: 1.62; color: #2F2F2F; width: 650px; margin: 0 auto; }
+          .certBody strong { color: #14264F; }
+          .certDates { font-size: 15px; color: #2F2F2F; margin: 0; }
+          .certRibbon { position: absolute; left: 840px; top: 0; width: 150px; height: 314px; background: linear-gradient(180deg, #0B1F4D, #14306B); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%); }
+          .certSealWrap { position: absolute; left: 845px; top: 84px; width: 140px; height: 140px; }
+          .certQr { position: absolute; left: 62px; top: 604px; display: flex; align-items: center; gap: 12px; }
+          .certQr .qrBox { background: #fff; padding: 5px; width: 104px; height: 104px; }
+          .certQr .qrBox img { width: 94px; height: 94px; display: block; }
+          .certQr .qrCap { color: #E6E9F2; font-size: 10.5px; line-height: 1.5; max-width: 120px; }
+          .certQr .qrCap b { color: #E2C06B; font-size: 11px; letter-spacing: 0.5px; }
+          .certSign { position: absolute; right: 62px; top: 596px; width: 230px; text-align: center; color: #fff; }
+          .certSign img { height: 58px; filter: brightness(0) invert(1); display: block; margin: 0 auto 2px; }
+          .certSign .nm { font-size: 14px; font-weight: 700; border-top: 1px solid rgba(255,255,255,0.55); padding-top: 5px; }
+          .certSign .rl { font-size: 11px; color: #D5DAE8; margin-top: 1px; }
+          .certMeta { position: absolute; left: 0; width: 1050px; bottom: 16px; text-align: center; font-size: 10px; letter-spacing: 0.5px; color: #D9BE75; }
+          .no-print { margin-top: 22px; }
           @media print {
-            body { background: #fff; padding: 0; }
+            body { background: #fff; padding: 0; display: block; }
             .certPage { box-shadow: none; }
             .no-print { display: none; }
           }
         </style>
       </head>
       <body>
-        ${bodyHtml}
+        ${html}
         <div class="no-print">
-          <button onclick="window.print()" style="padding:10px 18px;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-family:Arial,Helvetica,sans-serif;">Print / Save as PDF</button>
+          <button onclick="window.print()" style="padding:10px 18px;background:#14264F;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-family:Arial,Helvetica,sans-serif;">Print / Save as PDF</button>
         </div>
       </body>
     </html>
   `);
-  win.document.close();
+    win.document.close();
+  }).catch((err) => {
+    win.document.open();
+    win.document.write(`<html><body style="font-family:Arial,sans-serif;padding:40px;color:#B91C1C;">Could not generate the certificate: ${err?.message || err}</body></html>`);
+    win.document.close();
+  });
+};
+
+const CERT_VERIFY_PATH = '/verify-certificate'; // public page: src/pages/InternshipCertificateVerify.jsx
+const CERT_COLLECTION = 'internshipCertificates'; // docId === system-generated certificate number
+
+// Unguessable, system-generated certificate number, e.g. SH-CERT-AB12CD-K7M2Q9XP4T
+const generateCertificateNumber = (employee) => {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(10);
+  window.crypto.getRandomValues(bytes);
+  const rand = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+  const code = String(employee.employeeCode || '').replace(/^SH-/, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 12) || 'INT';
+  return `SH-CERT-${code}-${rand}`;
+};
+
+// Creates (first time) or reuses (re-print) the intern's certificate record and returns its number.
+const registerInternshipCertificate = async (employee, { name, startIso, endIso }) => {
+  const details = {
+    employeeId: employee.id,
+    name,
+    department: employee.department || '',
+    position: employee.position || '',
+    focusArea: employee.internFocusArea || '',
+    startDate: startIso,
+    endDate: endIso,
+  };
+  const existing = await getDocs(query(collection(db, CERT_COLLECTION), where('employeeId', '==', employee.id), limit(1)));
+  if (!existing.empty) {
+    const ref = existing.docs[0].ref;
+    await updateDoc(ref, details); // keep the same number, refresh details if the record changed
+    return existing.docs[0].id;
+  }
+  const certNo = generateCertificateNumber(employee);
+  await setDoc(doc(db, CERT_COLLECTION, certNo), { ...details, certNo, issuedAt: serverTimestamp(), issuedBy: auth.currentUser?.email || '' });
+  return certNo;
+};
+
+const certIsoDate = (ts) => {
+  if (!ts) return '';
+  const d = ts?.toDate ? ts.toDate() : new Date(ts);
+  return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+};
+// 22 Oct 2021 → "October 22nd, 2021"
+const certLongDate = (ts) => {
+  const d = ts?.toDate ? ts.toDate() : new Date(ts);
+  if (!ts || isNaN(d)) return '—';
+  const n = d.getDate();
+  const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+  return `${d.toLocaleString('en-GB', { month: 'long' })} ${n}${suffix}, ${d.getFullYear()}`;
+};
+const certEsc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Gold scalloped "Certified" seal (inline SVG so it prints crisply).
+const certSealSvg = () => {
+  const teeth = 40, cx = 70, cy = 70, rOut = 68, rIn = 62;
+  const pts = [];
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = (Math.PI * i) / teeth;
+    const r = i % 2 === 0 ? rOut : rIn;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return `
+    <svg viewBox="0 0 140 140" width="140" height="140" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1D68A"/><stop offset=".5" stop-color="#B8842A"/><stop offset="1" stop-color="#E4C16F"/></linearGradient></defs>
+      <polygon points="${pts.join(' ')}" fill="url(#gold)"/>
+      <circle cx="70" cy="70" r="54" fill="#0B1F4D"/>
+      <circle cx="70" cy="70" r="50" fill="none" stroke="url(#gold)" stroke-width="2"/>
+      <text x="70" y="77" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="21" fill="#E4C16F">Certified</text>
+    </svg>`;
 };
 
 // Certificate copy is deliberately warm/appreciative (unlike the contract
 // templates above, which are deliberately neutral/legal) — this document is
 // meant to be kept and shared by the intern, not filed for compliance.
-const buildInternshipCertificateHtml = (employee) => {
+const buildInternshipCertificateHtml = async (employee) => {
+  const origin = window.location.origin;
   const name = employeeFullName(employee);
   const firstName = employee?.firstName || name.split(' ')[0] || 'The intern';
-  const startDate = employee.contractStart || employee.hireDate;
-  const endDate = employee.contractEnd ? fmtDate(employee.contractEnd) : fmtDate(new Date());
+  const startRaw = employee.contractStart || employee.hireDate;
+  const endRaw = employee.contractEnd || new Date();
   const issueDate = fmtDate(new Date());
-  const certNo = `SH-CERT-${employee.employeeCode || generateEmployeeCode()}`;
+
+  // Register the certificate in Firestore. Only certificate numbers created here
+  // exist, so only they can open the public page the QR code points to.
+  const certNo = await registerInternshipCertificate(employee, {
+    name, startIso: certIsoDate(startRaw), endIso: certIsoDate(endRaw),
+  });
+  const verifyUrl = `${origin}${CERT_VERIFY_PATH}?c=${encodeURIComponent(certNo)}`;
+  const qrImg = await QRCode.toDataURL(verifyUrl, { width: 400, margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0B1F4D', light: '#FFFFFF' } });
+
+  const nameSize = name.length > 30 ? 32 : name.length > 22 ? 38 : 46;
+  const position = employee.position || 'a Learning-Based Intern';
 
   return `
     <div class="certPage">
-      <div class="certBorderOuter"></div>
-      <div class="certBorderInner"></div>
-      <span class="corner tl"></span><span class="corner tr"></span>
-      <span class="corner bl"></span><span class="corner br"></span>
-      <div class="certInner">
-        ${logoImgTag().replace('class="logo"', 'class="certLogo"')}
-        <p class="certCompany">${COMPANY_INFO.name}</p>
-        <h1 class="certTitle">Certificate of Completion</h1>
-        <p class="certKicker">This certificate is proudly presented for</p>
-        <p class="certPresented" style="margin-top:2px;">Learning-Based Internship Programme</p>
-        <div class="certRule"></div>
-        <p class="certPresented">Awarded to</p>
-        <p class="certName">${name}</p>
+      <img class="certWatermark" src="${origin}/Slirus-2.png" alt="" onerror="this.style.display='none'" />
+
+      <!-- navy swoosh with gold lines -->
+      <svg class="certBg" viewBox="0 0 1050 742" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16346F"/><stop offset="1" stop-color="#091840"/></linearGradient>
+          <linearGradient id="gline" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C99A3B"/><stop offset=".5" stop-color="#F1D68A"/><stop offset="1" stop-color="#C99A3B"/></linearGradient>
+        </defs>
+        <path d="M0,410 C90,500 280,655 525,655 C770,655 960,500 1050,410 L1050,742 L0,742 Z" fill="url(#navy)"/>
+        <path d="M0,410 C90,500 280,655 525,655 C770,655 960,500 1050,410" fill="none" stroke="url(#gline)" stroke-width="3.5"/>
+        <path d="M0,424 C92,514 282,669 525,669 C768,669 958,514 1050,424" fill="none" stroke="url(#gline)" stroke-width="1.4"/>
+      </svg>
+
+      <div class="certHeader">
+        <img src="${origin}${COMPANY_INFO.logo}" alt="" onerror="this.style.display='none'" />
+        <span class="sep"></span>
+        <div class="org">${certEsc(COMPANY_INFO.name)}</div>
+      </div>
+
+      <div class="certRibbon"></div>
+      <div class="certSealWrap">${certSealSvg()}</div>
+
+      <div class="certCenter" style="top:104px;"><h1 class="certTitle">CERTIFICATE</h1></div>
+      <div class="certCenter" style="top:176px;"><p class="certScript">of Internship</p></div>
+      <div class="certCenter" style="top:252px;"><p class="certPresented">This certificate is proudly presented to</p></div>
+      <div class="certCenter" style="top:278px;"><p class="certName" style="font-size:${nameSize}px;">${certEsc(name)}</p></div>
+      <div class="certCenter" style="top:340px;"><div class="certNameLine"></div></div>
+
+      <div class="certCenter" style="top:360px;">
         <p class="certBody">
           In recognition of the successful completion of the <strong>Learning-Based Internship Programme</strong> as
-          <strong>${employee.position || 'a Learning-Based Intern'}</strong> in the <strong>${employee.department}</strong>
-          department${employee.internFocusArea ? `, with a focus on <strong>${employee.internFocusArea}</strong>,` : ''}
-          at <strong>${COMPANY_INFO.name}</strong>, from <strong>${fmtDate(startDate)}</strong> to <strong>${endDate}</strong>.
-          Through structured training, mentorship, and supervised hands-on assignments, ${firstName}
-          demonstrated commendable dedication, professionalism, and a genuine eagerness to learn. We extend
-          our sincere appreciation for the commitment and wish you continued success in all your future endeavors.
+          <strong>${certEsc(position)}</strong> in the <strong>${certEsc(employee.department)}</strong>
+          department${employee.internFocusArea ? `, with a focus on <strong>${certEsc(employee.internFocusArea)}</strong>,` : ''}
+          at <strong>${certEsc(COMPANY_INFO.name)}</strong>. Through structured training, mentorship, and supervised
+          hands-on assignments, ${certEsc(firstName)} demonstrated commendable dedication, professionalism, and a genuine
+          eagerness to learn. We extend our sincere appreciation for the commitment and wish you continued success in all your future endeavors.
         </p>
-        <div class="certFooter">
-          <div class="certSig">
-            <div class="certSigLine">&nbsp;</div>
-            <div class="certSigRole">HR Manager</div>
-          </div>
-          <div class="certSig">
-            <div class="certSeal">${COMPANY_INFO.name}<br/>★</div>
-          </div>
-          <div class="certSig">
-            <div class="certSigLine">&nbsp;</div>
-            <div class="certSigRole">Executive Director</div>
-          </div>
-        </div>
-        <p class="certMeta">Certificate No. ${certNo} &nbsp;·&nbsp; Issued ${issueDate} &nbsp;·&nbsp; ${COMPANY_INFO.website}</p>
       </div>
+      <div class="certCenter" style="top:556px;"><p class="certDates">from <strong>${certLongDate(startRaw)}</strong> - <strong>${certLongDate(endRaw)}</strong></p></div>
+
+      <div class="certQr">
+        <div class="qrBox"><img src="${qrImg}" alt="QR code" /></div>
+        <div class="qrCap"><b>SCAN TO VIEW</b><br/>your internship<br/>appreciation page</div>
+      </div>
+
+      <div class="certSign">
+        <img src="${origin}/sign.png" alt="" onerror="this.style.visibility='hidden'" />
+        <div class="nm">Kaaya Moses Awal</div>
+        <div class="rl">Executive Director</div>
+      </div>
+
+      <div class="certMeta">Certificate No. ${certNo} &nbsp;·&nbsp; Issued ${issueDate} &nbsp;·&nbsp; ${COMPANY_INFO.website}</div>
     </div>
   `;
 };
@@ -961,6 +1105,11 @@ const EmployeeFormModal = ({ initial, prefill = null, onClose, onSave }) => {
 
   const update = (field, val) => setForm(prev => {
     const next = { ...prev, [field]: val };
+    // Job title follows the grade: if the title is empty or still the previous grade's official title, switch it.
+    if (field === 'jobGradeCode') {
+      const newTitle = officialTitleForGrade(val), oldTitle = officialTitleForGrade(prev.jobGradeCode);
+      if (newTitle && (!(prev.position || '').trim() || (prev.position || '').trim().toLowerCase() === oldTitle.toLowerCase())) next.position = newTitle;
+    }
     // Learning-based internships run a fixed 10 weeks — pre-fill the end date.
     if ((field === 'contractType' || field === 'contractStart') && isInternContract(next.contractType) && next.contractStart && !next.contractEnd) {
       next.contractEnd = addWeeksISO(next.contractStart, INTERNSHIP_DURATION_WEEKS);
@@ -985,6 +1134,9 @@ const EmployeeFormModal = ({ initial, prefill = null, onClose, onSave }) => {
     e.preventDefault();
     if (!form.firstName.trim() || !form.lastName.trim()) { setError('First and last name are required.'); return; }
     if (!form.hireDate) { setError('Hire date is required.'); return; }
+    if (!isInternContract(form.contractType) && !gradeByCode(form.jobGradeCode)) {
+      setError('Select a current job grade (SSD, SID, SAD, SSO or SSE). The saved grade is from the old structure and no longer exists.'); return;
+    }
     if (isInternContract(form.contractType) && (!(form.internInstitution || '').trim() || !(form.internProgramme || '').trim() || !form.internFocusArea)) {
       setError('For a learning-based intern, please fill in the institution, programme of study, and focus area.'); return;
     }
@@ -1072,7 +1224,7 @@ const EmployeeFormModal = ({ initial, prefill = null, onClose, onSave }) => {
                   {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
-              <div><label style={cu.label}>Position / Title</label><input style={s.loginInput} value={form.position} onChange={e => update('position', e.target.value)} disabled={saving} /></div>
+              <div><label style={cu.label}>Position / Title</label><input style={s.loginInput} list="official-positions" placeholder="Official job title" value={form.position} onChange={e => update('position', e.target.value)} disabled={saving} /><datalist id="official-positions">{OFFICIAL_POSITIONS.map(p => <option key={p.title} value={p.title} />)}</datalist></div>
 
               <div>
                 <label style={cu.label}>Job grade</label>
@@ -1082,7 +1234,8 @@ const EmployeeFormModal = ({ initial, prefill = null, onClose, onSave }) => {
                   </p>
                 ) : (
                   <select style={cu.select} value={form.jobGradeCode} onChange={e => update('jobGradeCode', e.target.value)} disabled={saving}>
-                    {JOB_GRADES.map(g => <option key={g.code} value={g.code}>{g.title} ({fmtMoney(g.baseSalary)} base)</option>)}
+                    {!gradeByCode(form.jobGradeCode) && <option value={form.jobGradeCode}>{form.jobGradeCode ? `${form.jobGradeCode} (old grade) — choose a current grade` : 'Choose a grade…'}</option>}
+                    {JOB_GRADES.map(g => <option key={g.code} value={g.code}>{g.code} · {g.title} ({fmtMoney(g.baseSalary)} base)</option>)}
                   </select>
                 )}
               </div>
@@ -1140,6 +1293,7 @@ const EmployeeFormModal = ({ initial, prefill = null, onClose, onSave }) => {
                     <label style={cu.label}>Focus area</label>
                     <select style={cu.select} value={form.internFocusArea} onChange={e => update('internFocusArea', e.target.value)} disabled={saving}>
                       <option value="">Select…</option>
+                      {form.internFocusArea && !INTERNSHIP_FOCUS_AREAS.includes(form.internFocusArea) && <option value={form.internFocusArea}>{form.internFocusArea} (old option)</option>}
                       {INTERNSHIP_FOCUS_AREAS.map(a => <option key={a} value={a}>{a}</option>)}
                     </select>
                   </div>
@@ -3577,6 +3731,24 @@ const HrManager = () => {
     [payslips, employees, payrollPeriod]
   );
 
+  // Payroll team summary, computed live from the employee records and their job grade (no manual entry).
+  const payrollTeamTable = useMemo(() => {
+    const [py, pm] = payrollPeriod.split('-').map(Number);
+    const periodEnd = new Date(py, pm, 0, 23, 59, 59);
+    const onPayroll = employees.filter(e => isOnPayrollFor(e, periodEnd));
+    const graded = onPayroll.filter(e => gradeByCode(e.jobGradeCode));
+    const rows = PAYROLL_TEAM_ROWS.map(r => {
+      const bd = payrollBreakdown(gradeByCode(r.grade));
+      const staff = graded.filter(e => e.jobGradeCode === r.grade && (!r.match || r.match(e))).length;
+      return { ...r, staff, gross: bd.gross, paye: bd.payeTax, nssf: bd.nssfEmployee, net: bd.netSalary, totalPaye: staff * bd.payeTax, totalGross: staff * bd.gross, totalNssf: staff * bd.nssfEmployee, totalNet: staff * bd.netSalary };
+    });
+    const sum = (f) => rows.reduce((t, r) => t + f(r), 0);
+    return {
+      rows, ungraded: onPayroll.length - graded.length,
+      totals: { staff: sum(r => r.staff), gross: sum(r => r.totalGross), paye: sum(r => r.totalPaye), nssf: sum(r => r.totalNssf), net: sum(r => r.totalNet) },
+    };
+  }, [employees, payrollPeriod]);
+
   const logAudit = useCallback(async (action, target, details = '') => {
     try {
       await addDoc(collection(db, 'auditLogs'), {
@@ -3855,12 +4027,7 @@ const HrManager = () => {
     const periodEnd = new Date(py, pm, 0, 23, 59, 59);
     const skipped = [];
     const eligible = employees.filter(e => {
-      if ((e.status || 'active') !== 'active') return false;
-      if (isInternContract(e.contractType)) return false;
-      if (e.engagementType === 'Independent Contractor') return false;
-      if (['expired', 'terminated', 'resigned'].includes(deriveContractStatus(e))) return false;
-      const hired = toDateObj(e.hireDate);
-      if (hired && hired > periodEnd) return false;
+      if (!isOnPayrollFor(e, periodEnd)) return false;
       if (!gradeByCode(e.jobGradeCode)) { skipped.push(`${employeeFullName(e)} (no valid job grade)`); return false; }
       return true;
     });
@@ -3949,15 +4116,19 @@ const HrManager = () => {
     const employee = employees.find(e => e.id === review.employeeId);
     if (!employee) { alert('Employee record not found.'); return; }
     const target = action === 'promote' ? nextGrade(employee.jobGradeCode) : prevGrade(employee.jobGradeCode);
-    if (!target) { alert(action === 'promote' ? 'Employee is already at the top grade.' : 'Employee is already at the entry grade.'); return; }
+    if (!target) { alert(!gradeByCode(employee.jobGradeCode) ? 'This employee is on an old job grade. Edit the profile and choose a current grade first.' : action === 'promote' ? 'Employee is already at the top grade of their career line.' : 'Employee is already at the entry grade of their career line.'); return; }
     const confirmed = window.confirm(
       `${action === 'promote' ? 'Promote' : 'Demote'} ${employeeFullName(employee)} from ${employee.jobGradeCode} to ${target.code} (${target.title}, ${fmtMoney(target.baseSalary)})?`
     );
     if (!confirmed) return;
     setBusyReviewId(review.id);
     try {
+      // Keep the job title in step with the grade when it is still the old grade's official title.
+      const oldTitle = officialTitleForGrade(employee.jobGradeCode);
+      const retitle = oldTitle && (employee.position || '').trim().toLowerCase() === oldTitle.toLowerCase();
       await updateDoc(doc(db, 'employees', employee.id), {
         jobGradeCode: target.code,
+        ...(retitle ? { position: target.title } : {}),
         employmentHistory: [
           ...(employee.employmentHistory || []),
           { date: new Date().toISOString().slice(0, 10), event: action === 'promote' ? 'Promoted' : 'Demoted', note: `${employee.jobGradeCode} → ${target.code} (review ${review.period})` },
@@ -4236,7 +4407,7 @@ const HrManager = () => {
                               </>
                             )}
                             {isInternContract(e.contractType) && (
-                              <button style={s.btnShortlist} onClick={() => openCertificateWindow(`Certificate of Completion — ${employeeFullName(e)}`, buildInternshipCertificateHtml(e))}>Certificate</button>
+                              <button style={s.btnShortlist} onClick={() => openCertificateWindow(`Certificate of Internship — ${employeeFullName(e)}`, buildInternshipCertificateHtml(e))}>Certificate</button>
                             )}
                             {canDelete && <button style={s.btnDelete} onClick={() => handleDeleteEmployee(e)} disabled={busyEmployeeId === e.id}>Delete</button>}
                           </div>
@@ -4322,45 +4493,49 @@ const HrManager = () => {
           <>
             <div style={{ marginBottom: 4 }}>
               <h2 style={{ ...s.sectionHead, margin: 0 }}>Slirus Salary Structure</h2>
-              <p style={{ ...s.pageSub, margin: '4px 0 14px' }}>Each grade is paid its own basic salary through payroll ({JOB_GRADES.map((g, i) => `${i ? ', ' : ''}${g.code.replace('SHR-', '')} ${fmtMoney(g.baseSalary)}`).join('')}). PAYE and NSSF are computed on <strong>total gross cash pay</strong> (no NSSF ceiling). Business running costs are <strong>not</strong> pay: they sit in the shared IT Operations budget in Accounts and are paid to suppliers or reimbursed against receipts. PAYE bands are those in force from 1 July 2026 (nil up to UGX 335,000, then 20% / 25% / 30% / 40%), so grades whose gross exceeds UGX 335,000 pay PAYE every month.</p>
+              <p style={{ ...s.pageSub, margin: '4px 0 14px' }}>Each grade is paid its own basic salary through payroll ({JOB_GRADES.map((g, i) => `${i ? ', ' : ''}${g.code} ${fmtMoney(g.baseSalary)}`).join('')}). PAYE and NSSF are computed on <strong>total gross cash pay</strong> (no NSSF ceiling). Business running costs are <strong>not</strong> pay: they sit in the shared IT Operations budget in Accounts and are paid to suppliers or reimbursed against receipts. PAYE bands are those in force from 1 July 2026 (nil up to UGX 335,000, then 20% / 25% / 30% / 40%), so grades whose gross exceeds UGX 335,000 pay PAYE every month.</p>
             </div>
             <div style={s.tableWrap}>
               <table style={s.table}>
                 <thead>
                   <tr style={s.thead}>
-                    <th style={s.th}>Category</th>
-                    <th style={s.th}>Basic Salary</th>
-                    <th style={s.th}>Cash Allowances</th>
-                    <th style={s.th}>Gross Pay</th>
-                    <th style={s.th}>PAYE</th>
-                    <th style={s.th}>NSSF (Employee 5%)</th>
-                    <th style={s.th}>Net Salary</th>
-                    <th style={s.th}>NSSF (Company 10%)</th>
-                    <th style={s.th}>Cost to Company</th>
-                    <th style={s.th}>Headcount</th>
+                    <th style={s.th}>Team &amp; Role</th>
+                    <th style={s.th}>Staff (n)</th>
+                    <th style={s.th}>Gross / Person (UGX)</th>
+                    <th style={s.th}>PAYE / Person (UGX)</th>
+                    <th style={s.th}>5% NSSF / Person (UGX)</th>
+                    <th style={s.th}>Net Pay / Person (UGX)</th>
+                    <th style={s.th}>Total Team PAYE (UGX)</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {JOB_GRADES.map(g => {
-                    const bd = payrollBreakdown(g);
-                    return (
-                      <tr key={g.code} style={s.tr}>
-                        <td style={s.td}><strong>{g.title}</strong><div style={{ fontSize: 11, color: '#9AAAB8' }}>{g.code}</div></td>
-                        <td style={s.td}>{fmtMoney(bd.base)}</td>
-                        <td style={s.td}>{bd.cashAllowances ? fmtMoney(bd.cashAllowances) : '—'}</td>
-                        <td style={s.td}>{fmtMoney(bd.gross)}</td>
-                        <td style={s.td}>{bd.payeTax ? fmtMoney(bd.payeTax) : '—'}</td>
-                        <td style={s.td}>{fmtMoney(bd.nssfEmployee)}</td>
-                        <td style={{ ...s.td, fontWeight: 700, color: '#059669' }}>{fmtMoney(bd.netSalary)}</td>
-                        <td style={s.td}>{fmtMoney(bd.nssfCompany)}</td>
-                        <td style={s.td}>{fmtMoney(bd.costToCompany)}</td>
-                        <td style={s.td}>{gradeDistribution[g.code] || 0}</td>
-                      </tr>
-                    );
-                  })}
+                  {payrollTeamTable.rows.map(r => (
+                    <tr key={r.key} style={s.tr}>
+                      <td style={s.td}><strong>{r.label}</strong><div style={{ fontSize: 11, color: '#9AAAB8' }}>{r.grade}</div></td>
+                      <td style={{ ...s.td, fontWeight: 700 }}>{r.staff}</td>
+                      <td style={s.td}>{r.gross.toLocaleString('en-UG')}</td>
+                      <td style={s.td}>{r.paye.toLocaleString('en-UG')}</td>
+                      <td style={s.td}>{r.nssf.toLocaleString('en-UG')}</td>
+                      <td style={{ ...s.td, fontWeight: 700, color: '#059669' }}>{r.net.toLocaleString('en-UG')}</td>
+                      <td style={s.td}>{r.totalPaye.toLocaleString('en-UG')}</td>
+                    </tr>
+                  ))}
+                  <tr style={{ ...s.tr, background: '#F7F9FC' }}>
+                    <td style={{ ...s.td, fontWeight: 800 }}>Total</td>
+                    <td style={{ ...s.td, fontWeight: 800 }}>{payrollTeamTable.totals.staff}</td>
+                    <td style={{ ...s.td, fontWeight: 700 }} title="Total gross pay for all staff">{payrollTeamTable.totals.gross.toLocaleString('en-UG')}</td>
+                    <td style={s.td}></td>
+                    <td style={{ ...s.td, fontWeight: 700 }} title="Total employee NSSF for all staff">{payrollTeamTable.totals.nssf.toLocaleString('en-UG')}</td>
+                    <td style={{ ...s.td, fontWeight: 700, color: '#059669' }} title="Total net pay for all staff">{payrollTeamTable.totals.net.toLocaleString('en-UG')}</td>
+                    <td style={{ ...s.td, fontWeight: 800 }}>{payrollTeamTable.totals.paye.toLocaleString('en-UG')}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
+            <p style={{ fontSize: 12, color: '#7A8A9A', margin: '8px 0 0', lineHeight: 1.6 }}>
+              Staff counts come live from the employee records for {payrollPeriod} (active, salaried, not a contractor or intern, contract not ended, hired by period end), grouped by job grade.
+              {payrollTeamTable.ungraded > 0 && <strong style={{ color: '#B45309' }}> {payrollTeamTable.ungraded} employee(s) have no valid job grade and are not counted — edit their profile.</strong>}
+            </p>
             <div style={{ background: '#F0FDFA', border: '1px solid #99F6E4', borderRadius: 10, padding: '12px 16px', margin: '14px 0 0', fontSize: 13, color: '#115E59', lineHeight: 1.6 }}>
               <strong>Pay and expenses are kept apart.</strong> The UGX 440,000 IT operations budget is a shared company budget (internet, client-site transport, software, equipment maintenance, communication, supplies). It never appears on a pay slip and is not an entitlement. Finance manages it under <em>Accounts → IT Operations Budget</em>.
             </div>
@@ -4557,7 +4732,7 @@ const HrManager = () => {
           appointmentLetter={findLetter(profileTarget)}
           onDownloadPlacementLetter={(e) => handleDownloadPlacement(e)}
           onDownloadServiceAgreement={(e) => handleDownloadServiceAgreement(e)}
-          onDownloadCertificate={(e) => openCertificateWindow(`Certificate of Completion — ${employeeFullName(e)}`, buildInternshipCertificateHtml(e))}
+          onDownloadCertificate={(e) => openCertificateWindow(`Certificate of Internship — ${employeeFullName(e)}`, buildInternshipCertificateHtml(e))}
         />
       )}
       {idCardTarget && <IdCardModal employee={idCardTarget} onClose={() => setIdCardTarget(null)} />}
