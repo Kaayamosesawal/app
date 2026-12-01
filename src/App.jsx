@@ -19,6 +19,7 @@ import SecretaryManager from './pages/SecretaryManager';
 import WorkerLog from './pages/WorkerLog';
 import Portals from './pages/Portals';
 import Membership from './pages/Membership';
+import Pricing from './pages/Pricing';
 
 function App() {
   return (
@@ -44,6 +45,7 @@ function App() {
             <Route path="/secretary-manager" element={<SecretaryManager/>} />
             <Route path="/worker-log" element={<WorkerLog />} />
             <Route path="/portals" element={<Portals />} />
+            <Route path="/pricing" element={<Pricing />} />
             <Route path="/membership" element={<Membership />} />
              <Route path="/verify-certificate" element={<InternshipCertificateVerify />} />
           </Routes>
