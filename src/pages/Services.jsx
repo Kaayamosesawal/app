@@ -215,7 +215,7 @@ const FeedbackWidget = () => {
     <>
       <style>{`
         .fb-fab {
-          position: fixed; left: 20px; bottom: 40px; z-index: 1000;
+          position: fixed; right: 20px; bottom: 40px; z-index: 1000;
           display: flex; align-items: center; justify-content: center;
           width: 56px; height: 56px; padding: 0; border-radius: 50%;
           background: #2563eb; color: #fff; border: none; cursor: pointer;
@@ -229,7 +229,7 @@ const FeedbackWidget = () => {
           outline: 3px solid #93c5fd; outline-offset: 2px;
         }
         .fb-modal {
-          position: fixed; left: 20px; bottom: 110px; z-index: 1001;
+          position: fixed; right: 20px; bottom: 110px; z-index: 1001;
           width: 330px; max-width: calc(100vw - 40px);
           background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
           box-shadow: 0 18px 50px rgba(15,23,42,0.22);
@@ -298,8 +298,8 @@ const FeedbackWidget = () => {
         .fb-success h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: #0f172a; }
         .fb-success p  { margin: 0; font-size: 14px; color: #64748b; line-height: 1.5; }
         @media (max-width: 480px) {
-          .fb-fab   { left: 14px; bottom: 40px; }
-          .fb-modal { left: 14px; bottom: 110px; max-width: calc(100vw - 28px); }
+          .fb-fab   { right: 14px; bottom: 40px; }
+          .fb-modal { right: 14px; bottom: 110px; max-width: calc(100vw - 28px); }
         }
         @media (prefers-reduced-motion: reduce) {
           .fb-modal { animation: none; }
@@ -348,14 +348,14 @@ const FeedbackWidget = () => {
               <div className="fb-rating-label" aria-live="polite">{shown ? RATING_LABELS[shown - 1] : 'Tap a star to rate'}</div>
 
               <div className="fb-field">
-                <label className="fb-label" htmlFor="fb-name">Your name</label>
+                <label className="fb-label" htmlFor="fb-name">Full name / Company</label>
                 <input id="fb-name" className="fb-input" type="text" autoComplete="name" maxLength={100}
-                       placeholder="e.g. Jane Doe" value={name} onChange={(e) => setName(e.target.value)} />
+                       placeholder="Required" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="fb-field">
                 <label className="fb-label" htmlFor="fb-email">Email address</label>
                 <input id="fb-email" className="fb-input" type="email" autoComplete="email" maxLength={254}
-                       placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                       placeholder="Required" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <div className="fb-field">
                 <label className="fb-label" htmlFor="fb-phone">Phone number <span>(optional)</span></label>
