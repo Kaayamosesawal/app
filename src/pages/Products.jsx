@@ -457,6 +457,37 @@ const Products = () => {
         </div>
       </div>
 
+
+      {/* Floating VIP Membership button -> /membership (pages/Membership.jsx) */}
+      <style>{`
+        .vip-fab {
+          position: fixed; right: 20px; bottom: 40px; z-index: 1000;
+          width: 88px; height: 88px; border-radius: 50%;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+          background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+          color: #fff; text-decoration: none; text-align: center; line-height: 1.1;
+          border: 3px solid #fde68a;
+          box-shadow: 0 10px 28px rgba(217,119,6,0.45);
+          transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .vip-fab:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 14px 34px rgba(217,119,6,0.55); color: #fff; }
+        .vip-fab:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+        .vip-fab i { font-size: 24px; }
+        .vip-fab .vip-fab-vip { font-size: 13px; font-weight: 800; letter-spacing: 1px; }
+        .vip-fab .vip-fab-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.2px; }
+        .vip-fab::after {
+          content: ''; position: absolute; inset: -3px; border-radius: 50%;
+          border: 2px solid rgba(245,158,11,0.6); animation: vip-pulse 2.4s ease-out infinite; pointer-events: none;
+        }
+        @keyframes vip-pulse { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+        @media (max-width: 480px) { .vip-fab { right: 14px; bottom: 40px; } }
+        @media (prefers-reduced-motion: reduce) { .vip-fab::after { animation: none; display: none; } .vip-fab { transition: none; } }
+      `}</style>
+      <a href="/membership" className="vip-fab" aria-label="VIP Membership">
+        <i className="fas fa-crown" aria-hidden="true"></i>
+        <span className="vip-fab-vip">VIP</span>
+        <span className="vip-fab-sub">Membership</span>
+      </a>
     </Layout>
   );
 };
