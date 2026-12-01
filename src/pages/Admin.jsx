@@ -1055,6 +1055,37 @@ const ProjectBadge = ({ status }) => {
   );
 };
 
+// ─── Project request rate card (same figures as Pricing.jsx / ProjectRequest.jsx) ─────
+const PROJECT_SERVICE_GROUPS = [
+  'Fixed Packages (Silver, Gold, Platinum)',
+  'Custom Projects (Milestone Billing)',
+  'Hourly & Daily Consulting',
+  'IT Corporate Training',
+];
+const PROJECT_TIER_PRICES = {
+  'Web & App Development': { Silver: 'UGX 800k – 1.5M', Gold: 'UGX 2M – 4.5M', Platinum: 'UGX 5M – 12M+' },
+  'Network Monitoring & IT Support': { Silver: 'UGX 400k – 700k / mo', Gold: 'UGX 800k – 1.8M / mo', Platinum: 'UGX 2M – 4.5M+ / mo' },
+};
+const PROJECT_RATE_CARD = {
+  'Web & App Development': 'Silver UGX 800k–1.5M · Gold UGX 2M–4.5M · Platinum UGX 5M–12M+',
+  'Network Monitoring & IT Support': 'Silver UGX 400k–700k/mo · Gold UGX 800k–1.8M/mo · Platinum UGX 2M–4.5M+/mo',
+  'Enterprise Systems & Automation (ERP, CRM, School/Hospital Systems)': 'SME UGX 4M–10M (or SaaS UGX 150k–500k/mo) · Mid-to-large UGX 12M–35M+',
+  'Cross-Platform Mobile Apps (Custom Logic)': 'UGX 6M–20M+',
+  'Network Design, Wireless & Structured Cabling': 'Small office (5–15 drops) UGX 1.5M–3.5M · Campus / multi-floor UGX 5M–15M+',
+  'Cloud Migration & Server Setup': 'UGX 1.5M–6M per project',
+  'IT Audits, System Assessments & Digital Roadmaps': 'UGX 100k–250k/hr · UGX 600k–1.2M/day (senior) · SME IT & Security Audit flat UGX 1.5M–3M',
+  'API & Third-Party Integrations': 'UGX 80k–150k/hr or flat UGX 800k–2.5M per integration',
+  'Cybersecurity Incident Response & Emergency Recovery': 'UGX 150k–350k/hr (emergency rate)',
+  'Half-Day / Full-Day Workshop (On-site at your office)': 'UGX 500k–1.5M per day (up to 15 staff)',
+  'Per-Participant Specialized Tech / Software Training': 'UGX 150k–350k per person (2–3 day module)',
+};
+const PROJECT_MILESTONE_SERVICES = [
+  'Enterprise Systems & Automation (ERP, CRM, School/Hospital Systems)',
+  'Cross-Platform Mobile Apps (Custom Logic)',
+  'Network Design, Wireless & Structured Cabling',
+  'Cloud Migration & Server Setup',
+];
+
 // ─── Project Request Detail Modal ──────────────────────────────────────────────
 const ProjectDetailModal = ({ project, onClose, onStatusChange, statusUpdating }) => {
   const [localStatus, setLocalStatus] = useState(project?.status);
@@ -1184,10 +1215,7 @@ const ProjectDetailModal = ({ project, onClose, onStatusChange, statusUpdating }
 
           <Sec title="Scope">
             <Row label="Deliverables"     val={(project.deliverables || []).join(' · ')} />
-            <Row
-              label={['Slirus Fashions', 'Slirus AgriSolutions', 'Slirus General Trade'].includes(project.serviceCategory) ? 'Specifications' : 'Technical Reqs'}
-              val={project.technicalRequirements}
-            />
+            <Row label="Technical Reqs" val={project.technicalRequirements} />
             <Row label="Brand Assets"     val={project.brandAssets} />
           </Sec>
 
@@ -1195,7 +1223,25 @@ const ProjectDetailModal = ({ project, onClose, onStatusChange, statusUpdating }
             <Row label="Start Date" val={project.startDate} />
             <Row label="Deadline"   val={project.hardDeadline} />
             <Row label="Budget"     val={project.budgetRange} />
+            <Row
+              label="Package"
+              val={project.packageTier
+                ? `${project.packageTier}` + (Object.keys(PROJECT_TIER_PRICES).filter(n => (project.specificServices || []).includes(n)).map(n => ` · ${n}: ${PROJECT_TIER_PRICES[n][project.packageTier]}`).join(''))
+                : null}
+            />
           </Sec>
+
+          {(project.specificServices || []).some(n => PROJECT_RATE_CARD[n]) && (
+            <Sec title="Rate Card Reference">
+              {(project.specificServices || []).filter(n => PROJECT_RATE_CARD[n]).map(n => (
+                <Row key={n} label={n} val={PROJECT_RATE_CARD[n]} />
+              ))}
+              {(project.specificServices || []).some(n => PROJECT_MILESTONE_SERVICES.includes(n)) && (
+                <Row label="Billing" val="Milestones: 40% deposit · 30% mid-build · 30% on handover" />
+              )}
+              <Row label="Not included" val="Domains, hosting, cloud servers, SSL, licenses, hardware and cabling, and venue costs are billed separately to the client." />
+            </Sec>
+          )}
 
           <Sec title="Success Metrics">
             <Row label="KPIs"        val={project.kpis} />
@@ -1501,6 +1547,7 @@ const Admin = () => {
   const [selectedProject, setSelectedProject]     = useState(null);
   const [projectStatusFilter, setProjectStatusFilter] = useState('All');
   const [projectSearch, setProjectSearch]         = useState('');
+  const [projectServiceFilter, setProjectServiceFilter] = useState('All');
   const [projectStatusUpdating, setProjectStatusUpdating] = useState(false);
   const [deletingProjectId, setDeletingProjectId] = useState(null);
 
@@ -2186,6 +2233,7 @@ const Admin = () => {
   // ── Project Requests derived data ──────────────────────────────────────────
   const displayedProjects = projectRequests
     .filter(p => projectStatusFilter === 'All' || p.status === projectStatusFilter)
+    .filter(p => projectServiceFilter === 'All' || p.serviceCategory === projectServiceFilter)
     .filter(p => {
       const q = projectSearch.trim().toLowerCase();
       return !q
@@ -2193,7 +2241,9 @@ const Admin = () => {
         || p.contactName?.toLowerCase().includes(q)
         || p.contactEmail?.toLowerCase().includes(q)
         || p.projectTitle?.toLowerCase().includes(q)
-        || p.serviceCategory?.toLowerCase().includes(q);
+        || p.serviceCategory?.toLowerCase().includes(q)
+        || (p.specificServices || []).some(x => x.toLowerCase().includes(q))
+        || p.packageTier?.toLowerCase().includes(q);
     })
     .sort((a, b) => (b.submittedAt?.toDate?.() || 0) - (a.submittedAt?.toDate?.() || 0));
 
@@ -2487,6 +2537,16 @@ const Admin = () => {
             })}
           </div>
 
+          <select
+            style={{ ...s.searchInput, flex: 'none', minWidth: 220, background: '#fff' }}
+            value={projectServiceFilter}
+            onChange={e => setProjectServiceFilter(e.target.value)}
+            aria-label="Filter by service group"
+          >
+            <option value="All">All service groups</option>
+            {PROJECT_SERVICE_GROUPS.map(g => <option key={g} value={g}>{g}</option>)}
+          </select>
+
           <input
             style={s.searchInput}
             placeholder="Search company, contact, project, or service…"
@@ -2524,12 +2584,18 @@ const Admin = () => {
                       {proj.serviceCategory && (
                         <div style={{ fontSize: 11, color: '#2E6DA4', fontWeight: 600, marginTop: 2 }}>{proj.serviceCategory}</div>
                       )}
+                      {(proj.specificServices || []).length > 0 && (
+                        <div style={{ fontSize: 11, color: '#7A8A9A', marginTop: 2, maxWidth: 320 }}>{proj.specificServices.join(' · ')}</div>
+                      )}
                     </td>
                     <td style={s.td}>
                       <span style={{ fontSize: 13, color: '#1A3C5E', fontWeight: 600 }}>{proj.contactName}</span>
                       <div style={{ fontSize: 12, color: '#7A8A9A', marginTop: 2 }}>{proj.contactEmail}</div>
                     </td>
-                    <td style={{ ...s.td, fontSize: 13, whiteSpace: 'nowrap' }}>{proj.budgetRange || '—'}</td>
+                    <td style={{ ...s.td, fontSize: 13, whiteSpace: 'nowrap' }}>
+                      {proj.budgetRange || '—'}
+                      {proj.packageTier && <div style={{ fontSize: 11, color: '#2E6DA4', fontWeight: 600, marginTop: 2 }}>{proj.packageTier} package</div>}
+                    </td>
                     <td style={s.td}><ProjectBadge status={proj.status} /></td>
                     <td style={{ ...s.td, fontSize: 12, color: '#7A8A9A', whiteSpace: 'nowrap' }}>
                       {proj.submittedAt?.toDate ? proj.submittedAt.toDate().toLocaleDateString('en-UG') : '—'}

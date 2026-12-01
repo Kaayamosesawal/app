@@ -10,6 +10,9 @@
  *  6. A Few Last Things
  *  7. Review & Submit
  *
+ * Services & prices: all services from the Slirus rate card, in its four groups, with the same UGX prices as Pricing.jsx
+ * (PRICE_GUIDE below). Budget ranges and the optional Silver/Gold/Platinum package follow it.
+ *
  * Firebase: writes to `projectRequests` collection (Firestore).
  * Mirrors Apply.jsx's architecture so Admin.jsx can list these the same way
  * it lists `applications`.
@@ -62,72 +65,140 @@ const Textarea = ({ error, ...props }) => (
 // ─── Step Bar ─────────────────────────────────────────────────────────────────
 const STEPS = ['Your Details', 'Your Project', 'What You Need', 'Timeline & Budget', 'What Success Looks Like', 'Last Step', 'Review'];
 
-// ─── Service catalogue (mirrors Services.jsx: 4 tech services + Fashions, AgriSolutions, General Trade) ──
+// ─── Service catalogue – the four groups and every service on the Slirus rate card ──
 const SERVICE_CATEGORIES = [
   {
-    id: 'Custom Software Development',
-    blurb: 'Tailor-made web and mobile products, enterprise systems, and integrations.',
-    subServices: ['Web Application Development', 'Mobile App Development', 'Enterprise Systems & Automation', 'API & Systems Integration'],
+    id: 'Fixed Packages (Silver, Gold, Platinum)',
+    blurb: 'Standardized, repeatable services with a predictable scope. Pick the tier that fits you.',
+    subServices: ['Web & App Development', 'Network Monitoring & IT Support'],
   },
   {
-    id: 'IT Consulting & Digital Transformation',
-    blurb: 'Technology strategy, audits, and cloud/digital transformation roadmaps.',
-    subServices: ['IT Audits & System Assessments', 'Digital Transformation Roadmaps', 'Cloud Migration & Adoption', 'IT Corporate Training'],
-  },
-  {
-    id: 'Network Infrastructure Management',
-    blurb: 'Network design, server setup, cabling, and ongoing monitoring & support.',
-    subServices: ['Network Design & Architecture', 'Server Setup & Management', 'Wireless & Structured Cabling', 'Network Monitoring & Support'],
-  },
-  {
-    id: 'Cybersecurity & Data Protection',
-    blurb: 'Security audits, endpoint protection, backups, and incident response.',
-    subServices: ['Security Audits & Risk Assessments', 'Endpoint & Network Security', 'Data Backup & Disaster Recovery', 'Incident Response & Monitoring'],
-  },
-  {
-    id: 'Slirus Fashions',
-    kind: 'business',
-    blurb: 'Fashion design, textile manufacturing, apparel and lifestyle products, and e-commerce.',
+    id: 'Custom Projects (Milestone Billing)',
+    blurb: 'Large or unique builds, priced on scope, number of users and complexity.',
     subServices: [
-      'Fashion Designing',
-      'Textile Manufacturing',
-      'Wholesale & Retail of Apparel and Lifestyle Products',
-      'General Merchandise Import & Export',
-      'E-commerce Operations',
+      'Enterprise Systems & Automation (ERP, CRM, School/Hospital Systems)',
+      'Cross-Platform Mobile Apps (Custom Logic)',
+      'Network Design, Wireless & Structured Cabling',
+      'Cloud Migration & Server Setup',
     ],
   },
   {
-    id: 'Slirus AgriSolutions',
-    kind: 'business',
-    blurb: 'Agricultural produce, farming inputs, and modern agricultural machinery.',
+    id: 'Hourly & Daily Consulting',
+    blurb: 'Advisory, audits, integrations and emergency fixes, charged for the time spent.',
     subServices: [
-      'Agricultural Production',
-      'Produce Processing',
-      'Wholesale & Retail of Agricultural Products and Farming Inputs',
-      'Agricultural Import & Export',
-      'Seeds, Fertilizers & Agro-Chemicals',
-      'Modern Agricultural Machinery',
+      'IT Audits, System Assessments & Digital Roadmaps',
+      'API & Third-Party Integrations',
+      'Cybersecurity Incident Response & Emergency Recovery',
     ],
   },
   {
-    id: 'Slirus General Trade',
-    kind: 'business',
-    blurb: 'General trade and commerce, partnerships, logistics, consultancy, real estate, and project management.',
+    id: 'IT Corporate Training',
+    blurb: 'Practical IT training for NGOs, schools and companies, priced per day or per participant.',
     subServices: [
-      'Manufacturing & Distribution of Goods',
-      'Marketing, Import & Export',
-      'Strategic Partnerships & Joint Ventures',
-      'Intellectual Property Acquisition & Protection',
-      'Logistics Services',
-      'Consultancy Services',
-      'Real Estate Services',
-      'Project Management Services',
+      'Half-Day / Full-Day Workshop (On-site at your office)',
+      'Per-Participant Specialized Tech / Software Training',
     ],
   },
 ];
 
-// Technology services vs. the other Slirus divisions (used to tailor wording and the dropdown groups)
-const isBusinessService = (id) => SERVICE_CATEGORIES.find(c => c.id === id)?.kind === 'business';
+// ─── Rate card (UGX) – same figures as the public Pricing page ────────────────
+const TIER_NAMES = ['Silver', 'Gold', 'Platinum'];
+const B_WEB     = 'Domain names, web hosting, cloud servers, SSL certificates and software licenses are paid by the client directly.';
+const B_NET     = 'Hardware (routers, switches, access points), cables and other materials, and software licenses are quoted and paid separately.';
+const B_CLOUD   = 'Cloud server fees, hosting, SSL certificates and licenses are paid by the client directly.';
+const B_THIRD   = 'Third-party fees (SMS bundles, API or gateway charges, licenses) are paid by the client directly.';
+const B_TRAIN   = 'Venue hire, participant materials and refreshments, where applicable, unless agreed in the quotation.';
+const MILESTONE = 'Billed in milestones: 40% deposit, 30% mid-build, 30% on handover.';
+
+const PRICE_GUIDE = {
+  'Web & App Development': {
+    tiers: { Silver: ['UGX 800k – 1.5M', '5-page static site, basic SEO, 14-day bug support.'], Gold: ['UGX 2M – 4.5M', 'Dynamic web app / CMS, payment API integration, 30-day support.'], Platinum: ['UGX 5M – 12M+', 'Custom web + mobile app (Android/iOS), cloud hosting, 6-month SLA.'] },
+    billed: B_WEB,
+  },
+  'Network Monitoring & IT Support': {
+    tiers: { Silver: ['UGX 400k – 700k / mo', 'Remote helpdesk (8am–5pm), basic antivirus & health checks (up to 10 PCs).'], Gold: ['UGX 800k – 1.8M / mo', 'Remote support + 2 monthly on-site visits, server/backup checks (up to 25 PCs).'], Platinum: ['UGX 2M – 4.5M+ / mo', '24/7 monitoring, unlimited emergency callouts, dedicated engineer, full security.'] },
+    billed: B_NET,
+  },
+  'Enterprise Systems & Automation (ERP, CRM, School/Hospital Systems)': {
+    lines: [['Small / SME setup', 'UGX 4M – 10M', 'Or a SaaS subscription of UGX 150k – 500k per month per institution.'], ['Mid-to-large enterprise', 'UGX 12M – 35M+', 'Depends on custom modules and data migration.']],
+    note: MILESTONE, billed: B_CLOUD,
+  },
+  'Cross-Platform Mobile Apps (Custom Logic)': {
+    lines: [['Custom mobile app', 'UGX 6M – 20M+', 'Depends on backend complexity, offline sync and Play Store / App Store deployment.']],
+    note: MILESTONE, billed: B_WEB,
+  },
+  'Network Design, Wireless & Structured Cabling': {
+    lines: [['Small office (5–15 drops)', 'UGX 1.5M – 3.5M', 'Labor and configuration only.'], ['Campus / multi-floor building', 'UGX 5M – 15M+', 'Installation labor; hardware and cabling quoted separately.']],
+    note: MILESTONE, billed: B_NET,
+  },
+  'Cloud Migration & Server Setup': {
+    lines: [['Per project', 'UGX 1.5M – 6M', 'Depends on data volume and acceptable downtime.']],
+    note: MILESTONE, billed: B_CLOUD,
+  },
+  'IT Audits, System Assessments & Digital Roadmaps': {
+    lines: [['Hourly rate', 'UGX 100,000 – 250,000 / hour', 'Or UGX 600,000 – 1.2M per day for senior consultants.'], ['SME IT & Security Audit', 'UGX 1.5M – 3M flat', 'A flat package that delivers a formal written report.']],
+    billed: B_THIRD,
+  },
+  'API & Third-Party Integrations': {
+    lines: [['Hourly rate', 'UGX 80,000 – 150,000 / hour', 'MTN MoMo, Airtel Money, URA EFRIS, SMS gateways and more.'], ['Flat rate per integration', 'UGX 800k – 2.5M', 'Depends on the quality of the provider’s API documentation.']],
+    billed: B_THIRD,
+  },
+  'Cybersecurity Incident Response & Emergency Recovery': {
+    lines: [['Emergency rate', 'UGX 150,000 – 350,000 / hour', 'Premium rate for malware removal, server recovery and breach containment.']],
+    billed: B_NET,
+  },
+  'Half-Day / Full-Day Workshop (On-site at your office)': {
+    lines: [['Per day', 'UGX 500,000 – 1.5M', 'For up to 15 staff, at your office.']],
+    billed: B_TRAIN,
+  },
+  'Per-Participant Specialized Tech / Software Training': {
+    lines: [['Per person', 'UGX 150,000 – 350,000', 'For a 2-to-3-day module.']],
+    billed: B_TRAIN,
+  },
+};
+
+// Guide entries for what the client has picked (or the whole category when nothing is ticked yet)
+const guideEntries = (form) => {
+  const cat = SERVICE_CATEGORIES.find(c => c.id === form.serviceCategory);
+  if (!cat) return [];
+  const names = form.specificServices.length ? form.specificServices : cat.subServices;
+  return names.filter(n => PRICE_GUIDE[n]).map(n => ({ name: n, ...PRICE_GUIDE[n] }));
+};
+
+const PriceGuide = ({ form }) => {
+  const entries = guideEntries(form);
+  if (!entries.length) return null;
+  const billed = [...new Set(entries.map(e => e.billed))];
+  const notes  = [...new Set(entries.map(e => e.note).filter(Boolean))];
+  return (
+    <div style={s.priceBox}>
+      <div style={s.priceHead}>Rate card · {form.specificServices.length ? 'your selection' : 'all services in this category'} (UGX)</div>
+      {entries.map(e => (
+        <div key={e.name} style={s.priceGroup}>
+          <div style={s.priceName}>{e.name}</div>
+          {e.tiers && TIER_NAMES.map(t => (
+            <div key={t} style={s.priceRow}>
+              <span style={s.priceTier}>{t}</span>
+              <span style={s.priceVal}>{e.tiers[t][0]}</span>
+              <span style={s.priceDetail}>{e.tiers[t][1]}</span>
+            </div>
+          ))}
+          {e.lines && e.lines.map(([a, b, c]) => (
+            <div key={a} style={s.priceRow}>
+              <span style={s.priceTier}>{a}</span>
+              <span style={s.priceVal}>{b}</span>
+              <span style={s.priceDetail}>{c}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+      {notes.map(n => <div key={n} style={s.priceNote}>{n}</div>)}
+      <div style={s.billedNote}><strong>Billed separately: </strong>{billed.join(' ')}</div>
+      <div style={{ ...s.priceDetail, marginTop: 8 }}>These are starting ranges. The final price is confirmed in a written quotation.</div>
+    </div>
+  );
+};
+
 
 const StepBar = ({ step }) => (
   <div style={s.stepBar}>
@@ -265,19 +336,14 @@ const StepOverview = ({ form, errors, onChange, onChangeArr }) => {
     <h3 style={s.sectionTitle}>Your Project</h3>
     <p style={s.sectionHint}>Tell us what you're trying to do, in your own words.</p>
 
-    <Field label="Which Service Are You Interested In?" required hint="We cover technology services, fashion, agriculture, and general trade." error={errors.serviceCategory}>
+    <Field label="Which Service Are You Interested In?" required hint="Fixed packages, custom projects, hourly consulting, or corporate training." error={errors.serviceCategory}>
       <Select
         value={form.serviceCategory}
         error={errors.serviceCategory}
         onChange={e => { onChange('serviceCategory', e.target.value); onChange('specificServices', []); }}
       >
         <option value="">Pick the service that fits best…</option>
-        <optgroup label="Slirus Technologies">
-          {SERVICE_CATEGORIES.filter(c => c.kind !== 'business').map(c => <option key={c.id} value={c.id}>{c.id}</option>)}
-        </optgroup>
-        <optgroup label="Our Other Divisions">
-          {SERVICE_CATEGORIES.filter(c => c.kind === 'business').map(c => <option key={c.id} value={c.id}>{c.id}</option>)}
-        </optgroup>
+        {SERVICE_CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.id}</option>)}
       </Select>
       {activeCategory && <span style={s.hint}>{activeCategory.blurb}</span>}
     </Field>
@@ -294,6 +360,8 @@ const StepOverview = ({ form, errors, onChange, onChangeArr }) => {
         </div>
       </Field>
     )}
+
+    <PriceGuide form={form} />
 
     <Field label="Give Your Project a Name" required error={errors.projectTitle}>
       <Input value={form.projectTitle} error={errors.projectTitle} onChange={e => onChange('projectTitle', e.target.value)} placeholder="A short name so we both know what to call this" />
@@ -340,9 +408,7 @@ const StepScope = ({ form, errors, onChangeArr, onAddRow, onRemoveRow, onChange 
     <h3 style={s.sectionTitle}>What You Need</h3>
     <p style={s.sectionHint}>This helps us stay focused on exactly what you're asking for.</p>
 
-    <Field label="What Should We Create or Deliver?" hint={isBusinessService(form.serviceCategory)
-      ? 'Be as specific as you can — e.g. "200 branded polo shirts" or "5 tonnes of maize seed" instead of "some stock."'
-      : 'Be as specific as you can — e.g. "A new homepage and 3 landing pages" instead of "some website work."'} error={errors.deliv_0}>
+    <Field label="What Should We Create or Deliver?" hint={'Be as specific as you can — e.g. "A new homepage and 3 landing pages" instead of "some website work."'} error={errors.deliv_0}>
       {form.deliverables.map((d, i) => (
         <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'flex-start' }}>
           <span style={s.numBadge}>{i + 1}</span>
@@ -361,12 +427,10 @@ const StepScope = ({ form, errors, onChangeArr, onAddRow, onRemoveRow, onChange 
     </Field>
 
     <Field
-      label={isBusinessService(form.serviceCategory) ? 'Any Specifications or Requirements?' : 'Anything It Needs to Work With?'}
-      hint={isBusinessService(form.serviceCategory)
-        ? 'For example, sizes, materials, quantities, quality or grade, packaging, or delivery location. Leave blank if you\'re not sure — we can figure it out together.'
-        : "For example, a certain website platform, or a certain file type it needs to be delivered in. Leave blank if you're not sure — we can figure it out together."}
+      label="Anything It Needs to Work With?"
+      hint="For example, a certain website platform, the number of computers or users, or a certain file type it needs to be delivered in. Leave blank if you're not sure — we can figure it out together."
     >
-      <Textarea value={form.technicalRequirements} onChange={e => onChange('technicalRequirements', e.target.value)} placeholder={isBusinessService(form.serviceCategory) ? 'Any sizes, materials, quantities, standards, or delivery details we should know about…' : 'Any specific platforms, formats, or tools this needs to work with…'} rows={4} />
+      <Textarea value={form.technicalRequirements} onChange={e => onChange('technicalRequirements', e.target.value)} placeholder="Any specific platforms, number of users or devices, formats, or tools this needs to work with…" rows={4} />
     </Field>
 
     <Field label="Do You Already Have a Logo or Brand Materials?" hint="Colors, fonts, existing text, anything you'd like us to use.">
@@ -377,12 +441,17 @@ const StepScope = ({ form, errors, onChangeArr, onAddRow, onRemoveRow, onChange 
 
 // ─── Step 4: Timeline & Budget ─────────────────────────────────────────────────
 const BUDGET_RANGES = [
-  'UGX 200,000 – 400,000',
-  'Above UGX 400,000 – 800,000',
-  'Above UGX 800,000 – 1,000,000+',
+  'Below UGX 800,000',
+  'UGX 800,000 – 1.5M',
+  'Above UGX 1.5M – 4.5M',
+  'Above UGX 4.5M – 12M',
+  'Above UGX 12M – 35M+',
+  'Not sure yet — please advise me',
 ];
 
-const StepTimeline = ({ form, errors, onChange }) => (
+const StepTimeline = ({ form, errors, onChange }) => {
+  const tiered = guideEntries(form).filter(e => e.tiers);
+  return (
   <div>
     <h3 style={s.sectionTitle}>Timeline & Budget</h3>
     <p style={s.sectionHint}>This helps us plan and make sure we're a good fit.</p>
@@ -396,14 +465,35 @@ const StepTimeline = ({ form, errors, onChange }) => (
       </Field>
     </div>
 
-    <Field label="What's Your Budget?" required hint="All amounts are in Uganda Shillings (UGX)." error={errors.budgetRange}>
+    {tiered.length > 0 && (
+      <Field label="Preferred Package" hint="Optional — pick the tier that fits you best. We'll confirm it with you.">
+        <div style={s.tierGrid}>
+          {['', ...TIER_NAMES].map(t => (
+            <div key={t || 'none'} role="button" tabIndex={0}
+              style={{ ...s.tierCard, ...(form.packageTier === t ? s.tierCardOn : null) }}
+              onClick={() => onChange('packageTier', t)}
+              onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onChange('packageTier', t))}>
+              <div style={{ fontWeight: 700, fontSize: 14 }}>{t || 'Not sure yet'}</div>
+              {t ? tiered.map(e => (
+                <div key={e.name} style={{ fontSize: 12, marginTop: 6, color: '#4A6B8A' }}>{e.name}<br /><strong style={{ color: BRAND }}>{e.tiers[t][0]}</strong></div>
+              )) : <div style={{ fontSize: 12, marginTop: 6, color: '#4A6B8A' }}>We'll recommend one</div>}
+            </div>
+          ))}
+        </div>
+      </Field>
+    )}
+
+    <PriceGuide form={form} />
+
+    <Field label="What's Your Budget?" required hint="All amounts are in Uganda Shillings (UGX). For monthly support packages, pick the range that matches the monthly fee." error={errors.budgetRange}>
       <Select value={form.budgetRange} error={errors.budgetRange} onChange={e => onChange('budgetRange', e.target.value)}>
         <option value="">Pick the range that fits best…</option>
         {BUDGET_RANGES.map(r => <option key={r}>{r}</option>)}
       </Select>
     </Field>
   </div>
-);
+  );
+};
 
 // ─── Step 5: What Success Looks Like ───────────────────────────────────────────
 const StepMetrics = ({ form, errors, onChange, onChangeArr, onAddRow, onRemoveRow }) => (
@@ -499,6 +589,7 @@ const StepReview = ({ form }) => (
       <RR label="Start Date" value={form.startDate} />
       <RR label="Deadline" value={form.hardDeadline} />
       <RR label="Budget" value={form.budgetRange} />
+      <RR label="Preferred Package" value={form.packageTier} />
     </div>
 
     <div style={s.rrSection}>
@@ -537,7 +628,7 @@ const ProjectRequest = () => {
     deliverables: [''],
     technicalRequirements: '', brandAssets: '',
     // Step 4 — Timeline & Budget
-    startDate: '', hardDeadline: '', budgetRange: '',
+    startDate: '', hardDeadline: '', budgetRange: '', packageTier: '',
     // Step 5 — What Success Looks Like
     kpis: '', inspirationLinks: [''],
     // Step 6 — A Few Last Things
@@ -644,7 +735,7 @@ const ProjectRequest = () => {
       targetAudience: '', currentChallenges: '',
       deliverables: [''],
       technicalRequirements: '', brandAssets: '',
-      startDate: '', hardDeadline: '', budgetRange: '',
+      startDate: '', hardDeadline: '', budgetRange: '', packageTier: '',
       kpis: '', inspirationLinks: [''],
       referralSource: '',
     });
@@ -767,6 +858,20 @@ const s = {
   rrRow:        { display: 'flex', gap: 10, padding: '4px 0', fontSize: 14, borderBottom: '1px solid #EEF2F7' },
   rrLabel:      { minWidth: 130, color: '#7A8A9A', fontWeight: 600, fontSize: 13, flexShrink: 0 },
   rrVal:        { color: BRAND, flex: 1, wordBreak: 'break-word' },
+
+  priceBox:     { background: '#F7F9FC', border: '1px solid #D0DCE8', borderLeft: `4px solid ${ACCENT}`, borderRadius: 10, padding: '16px 18px', marginBottom: 18 },
+  priceHead:    { fontSize: 12, fontWeight: 700, color: BRAND, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
+  priceGroup:   { padding: '10px 0', borderTop: '1px solid #E2E8F0' },
+  priceName:    { fontSize: 13.5, fontWeight: 700, color: BRAND, marginBottom: 6 },
+  priceRow:     { display: 'grid', gridTemplateColumns: 'minmax(110px, 170px) minmax(150px, 210px) 1fr', gap: 10, padding: '3px 0', fontSize: 13, alignItems: 'baseline' },
+  priceTier:    { color: '#4A6B8A', fontWeight: 600 },
+  priceVal:     { color: BRAND, fontWeight: 700 },
+  priceDetail:  { color: '#7A8A9A', fontSize: 12, lineHeight: 1.5 },
+  priceNote:    { fontSize: 12.5, color: '#4A6B8A', marginTop: 10, fontWeight: 600 },
+  billedNote:   { marginTop: 12, background: '#FFF8E6', border: '1px solid #F1DCA0', borderRadius: 8, padding: '10px 12px', fontSize: 12.5, color: '#6B4A00', lineHeight: 1.55 },
+  tierGrid:     { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 },
+  tierCard:     { border: '1.5px solid #D0DCE8', borderRadius: 9, padding: '12px 14px', background: '#F8FAFC', cursor: 'pointer', color: BRAND },
+  tierCardOn:   { borderColor: BRAND, background: '#EFF6FF', boxShadow: `0 0 0 2px ${BRAND}` },
 };
 
 export default ProjectRequest;
