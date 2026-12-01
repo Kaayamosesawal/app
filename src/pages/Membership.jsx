@@ -30,7 +30,7 @@ const UGX = (n) => 'UGX ' + Number(n).toLocaleString('en-UG');
 const PLANS = [
   {
     key: 'silver', name: 'Slirus Silver', tier: 'Basic', fee: 250000, discount: 10, cap: 5000000, maxSave: '500,000',
-    accent: '#8A939E', soft: '#F1F3F5', ink: '#2B3138', grad: 'linear-gradient(145deg,#F4F5F7 0%,#C9CED5 55%,#A3ABB5 100%)',
+    accent: '#8A939E', soft: '#F1F3F5', ink: '#2B3138', grad: 'linear-gradient(145deg,#FAFBFC 0%,#D3D8DE 50%,#A9B1BB 100%)',
     tagline: 'Priority access for everyday IT and web needs.',
     rows: [
       ['Member discount', '10% OFF standard labor, hourly consulting & web packages.'],
@@ -44,7 +44,7 @@ const PLANS = [
   },
   {
     key: 'gold', name: 'Slirus Gold', tier: 'Pro', fee: 550000, discount: 15, cap: 15000000, maxSave: '2.25M', popular: true,
-    accent: '#B8860B', soft: '#FBF4DC', ink: '#3A2A05', grad: 'linear-gradient(145deg,#FFF3C4 0%,#E4B93C 50%,#B8860B 100%)',
+    accent: '#A47A14', soft: '#FBF4DC', ink: '#33260A', grad: 'linear-gradient(145deg,#F8E9B0 0%,#D9B54A 48%,#A47A14 100%)',
     tagline: 'Faster delivery and wider coverage for growing teams.',
     rows: [
       ['Member discount', '15% OFF standard labor, hourly consulting, software & cabling.'],
@@ -58,7 +58,7 @@ const PLANS = [
   },
   {
     key: 'platinum', name: 'Slirus Platinum', tier: 'Enterprise VIP', fee: 950000, discount: 20, cap: 40000000, maxSave: 'Uncapped on standard hourly rates',
-    accent: '#5B6B84', soft: '#EAEEF5', ink: '#10192B', grad: 'linear-gradient(145deg,#1C2638 0%,#34425C 55%,#6D7F9E 100%)', dark: true,
+    accent: '#5B6B84', soft: '#EAEEF5', ink: '#10192B', grad: 'linear-gradient(145deg,#20252E 0%,#3A4252 50%,#7C8798 100%)', dark: true,
     tagline: 'Dedicated, always-on support across the full portfolio.',
     rows: [
       ['Member discount', '20% OFF standard labor, hourly consulting, ERP, audits & training.'],
@@ -140,7 +140,7 @@ const Modal = ({ onClose, children, width = 720, locked }) => {
 const PlanCard = ({ p, onOpen }) => {
   const fg = p.dark ? '#F2F4F8' : p.ink;
   return (
-    <article className="slr-card" style={{ ...s.planCard, background: p.grad, color: fg, boxShadow: `0 18px 40px -18px ${p.accent}` }}
+    <div className="slr-card" style={{ ...s.planCard, background: p.grad, color: fg, boxShadow: `0 18px 40px -18px ${p.accent}` }}
       tabIndex={0} role="button" aria-label={`View ${p.name} plan`} onClick={() => onOpen(p)}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen(p))}>
       {p.popular && <span style={s.popular}>Most chosen</span>}
@@ -159,7 +159,7 @@ const PlanCard = ({ p, onOpen }) => {
       </ul>
       <button style={{ ...s.cardBtn, background: p.dark ? '#F2F4F8' : '#1B1B1B', color: p.dark ? '#10192B' : '#fff' }}
         onClick={(e) => { e.stopPropagation(); onOpen(p); }}>View {p.name.split(' ')[1]} plan</button>
-    </article>
+    </div>
   );
 };
 
@@ -340,7 +340,7 @@ const Portal = ({ m, onSignOut }) => {
 
   return (
     <div style={s.portalWrap}>
-      <section style={{ ...s.memberCard, background: p.grad, color: fg }}>
+      <div style={{ ...s.memberCard, background: p.grad, color: fg }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
           <div>
             <div style={{ fontSize: 13, opacity: .8 }}>Slirus Priority Membership Club</div>
@@ -353,7 +353,7 @@ const Portal = ({ m, onSignOut }) => {
           <div><div style={{ fontSize: 22, fontWeight: 600 }}>{m.fullName}</div><div style={{ fontSize: 14, opacity: .85, letterSpacing: '.06em' }}>{m.memberNo}</div></div>
           <div style={{ textAlign: 'right', fontSize: 13, opacity: .9 }}>Valid until<br /><b style={{ fontSize: 16 }}>{fmtDate(end)}</b></div>
         </div>
-      </section>
+      </div>
 
       <div style={s.statGrid}>
         {[[`${p.discount}%`, 'Discount on company rates'], [p.sla, 'Guaranteed response'], [`${daysLeft} days`, 'Until renewal'], [UGX(saved), 'Saved so far']].map(([a, b]) => (
@@ -361,30 +361,30 @@ const Portal = ({ m, onSignOut }) => {
       </div>
 
       <div style={s.portalCols}>
-        <section style={s.panel}>
+        <div style={s.panel}>
           <h3 style={s.h3}>Annual discount allowance</h3>
           <div style={{ height: 12, borderRadius: 8, background: '#E7EBF0', overflow: 'hidden', margin: '14px 0 10px' }} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
             <div style={{ width: pct + '%', height: '100%', background: p.dark ? '#34425C' : p.accent, transition: 'width .8s ease' }} /></div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: '#4B5563', flexWrap: 'wrap', gap: 6 }}>
             <span>{UGX(spent)} used</span><span>{UGX(remaining)} remaining of {UGX(p.cap)}{p.key === 'platinum' ? '+' : ''}</span></div>
           <p style={{ ...s.hint, marginTop: 12 }}>Service spend is updated by our team after each completed job. Maximum savings: {p.key === 'platinum' ? p.maxSave : 'UGX ' + p.maxSave}.</p>
-        </section>
+        </div>
 
-        <section style={s.panel}>
+        <div style={s.panel}>
           <h3 style={s.h3}>Request priority support</h3>
           <p style={{ ...s.sub, margin: '8px 0 14px' }}>Quote your member number so you are placed in the {p.queue}.</p>
           <a style={{ ...s.primaryBtn, background: p.dark ? '#1C2638' : p.accent, display: 'block', textAlign: 'center', textDecoration: 'none', boxSizing: 'border-box' }}
             href={`mailto:support@slirus.com?subject=${encodeURIComponent('Priority request – ' + m.memberNo)}`}>Email priority desk</a>
           <p style={{ ...s.hint, marginTop: 10 }}>Account: {m.email} · {'0' + String(m.phone).slice(3)}</p>
-        </section>
+        </div>
       </div>
 
-      <section style={s.panel}>
+      <div style={s.panel}>
         <h3 style={s.h3}>Your benefits</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '14px 28px', marginTop: 14 }}>
           {p.rows.map(([k, v]) => (<div key={k} style={{ display: 'flex', gap: 10 }}><Check c={p.accent} /><div><div style={{ fontWeight: 650, fontSize: 14, color: '#17202B' }}>{k}</div><div style={{ fontSize: 14, color: '#4B5563', lineHeight: 1.5 }}>{v}</div></div></div>))}
         </div>
-      </section>
+      </div>
       <div style={{ textAlign: 'center', marginTop: 20 }}><button style={s.ghostBtn} onClick={onSignOut}>Sign out of portal</button></div>
     </div>
   );
@@ -448,15 +448,15 @@ const Membership = () => {
   return (
     <Layout>
       <style>{css}</style>
-      <div style={s.page}>
+      <div className="slr-root" style={s.page}>
         {view === 'portal' && member ? (
           <Portal m={member} onSignOut={() => { localStorage.removeItem(STORE_KEY); setMember(null); setView('plans'); }} />
         ) : (<>
-          <header style={s.hero}>
+          <div className="slr-hero" style={s.hero}>
             <h1 style={s.h1}>The Slirus Priority Membership Club</h1>
             <p style={s.lead}>Pay once a year and get discounted rates, a place at the front of the queue, and guaranteed response times on every Slirus service.</p>
             <button style={s.linkBtn} onClick={() => setModal('signin')}>Already a member? Open your portal</button>
-          </header>
+          </div>
           <div style={s.grid}>{PLANS.map(p => <PlanCard key={p.key} p={p} onOpen={(x) => { setPlan(x); setModal('plan'); }} />)}</div>
           <p style={{ textAlign: 'center', color: '#6B7684', fontSize: 13, marginTop: 28 }}>Fees are in Ugandan shillings and cover 12 months from activation. Payment by MTN Mobile Money or Airtel Money only.</p>
         </>)}
@@ -472,6 +472,10 @@ const Membership = () => {
 };
 
 const css = `
+.slr-root,.slr-root *{box-sizing:border-box}
+.slr-root h1,.slr-root h2,.slr-root h3,.slr-root p,.slr-root ul,.slr-root li{text-transform:none;letter-spacing:normal}
+.slr-root button,.slr-root input{font-family:inherit}
+.slr-root .slr-hero{display:block!important;position:static!important;background:none!important;box-shadow:none!important;height:auto!important;width:auto!important}
 .slr-card{transition:transform .2s ease, box-shadow .2s ease;cursor:pointer;outline:none}
 .slr-card:hover,.slr-card:focus-visible{transform:translateY(-6px)}
 .slr-card:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
@@ -485,18 +489,18 @@ const css = `
 `;
 
 const s = {
-  page: { maxWidth: 1120, margin: '0 auto', padding: '56px 20px 90px', fontFamily: 'Inter, system-ui, sans-serif' },
-  hero: { textAlign: 'center', maxWidth: 720, margin: '0 auto 48px' },
+  page: { width: '100%', maxWidth: 1120, margin: '0 auto', padding: '120px 24px 90px', fontFamily: 'Inter, system-ui, sans-serif' },
+  hero: { display: 'block', textAlign: 'center', maxWidth: 720, margin: '0 auto 56px' },
   h1: { fontFamily: 'Fraunces, Georgia, serif', fontSize: 'clamp(32px,5vw,50px)', fontWeight: 600, color: '#121A26', margin: 0, lineHeight: 1.1 },
-  lead: { fontSize: 17, color: '#4B5563', lineHeight: 1.65, margin: '18px auto 14px' },
+  lead: { fontSize: 17, color: '#4B5563', lineHeight: 1.65, margin: '18px auto 14px', maxWidth: 600 },
   linkBtn: { background: 'none', border: 'none', color: '#1D4ED8', fontWeight: 600, fontSize: 15, cursor: 'pointer', textDecoration: 'underline', padding: 6 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(290px,1fr))', gap: 24, alignItems: 'stretch' },
-  planCard: { position: 'relative', borderRadius: 22, padding: '32px 28px 28px', display: 'flex', flexDirection: 'column' },
+  planCard: { position: 'relative', borderRadius: 22, padding: '34px 30px 30px', display: 'flex', flexDirection: 'column', minHeight: 470, border: '1px solid rgba(255,255,255,.35)' },
   popular: { position: 'absolute', top: 18, right: 18, background: '#1B1B1B', color: '#FFE08A', fontSize: 12, fontWeight: 600, padding: '5px 12px', borderRadius: 20 },
   divider: { height: 1, margin: '22px 0 18px' },
   cardList: { listStyle: 'none', padding: 0, margin: '0 0 26px', display: 'grid', gap: 9, fontSize: 14.5, flex: 1 },
   cardBtn: { border: 'none', borderRadius: 12, padding: '14px 18px', fontSize: 15, fontWeight: 650, cursor: 'pointer', fontFamily: 'inherit' },
-  overlay: { position: 'fixed', inset: 0, background: 'rgba(12,18,28,.62)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000, overflowY: 'auto', fontFamily: 'Inter, system-ui, sans-serif' },
+  overlay: { position: 'fixed', inset: 0, background: 'rgba(12,18,28,.62)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 5000, overflowY: 'auto', fontFamily: 'Inter, system-ui, sans-serif' },
   modal: { background: '#fff', borderRadius: 20, width: '100%', maxHeight: '94vh', overflowY: 'auto', boxShadow: '0 30px 80px rgba(0,0,0,.35)' },
   modalHead: { padding: '30px 32px 26px', position: 'relative', borderRadius: '20px 20px 0 0' },
   close: { position: 'absolute', top: 12, right: 16, background: 'none', border: 'none', fontSize: 30, cursor: 'pointer', lineHeight: 1 },
