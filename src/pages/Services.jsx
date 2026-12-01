@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 
 const coreService = {
@@ -149,6 +149,252 @@ const otherServices = [
     ],
   },
 ];
+
+// ─── Feedback widget (floating button + rating modal) ────────────────────────
+// Sends { rating, feedback } to POST /api/feedback, which emails info@slirus.com.
+// Set VITE_API_URL to your email-server origin (e.g. https://your-app.onrender.com).
+const FEEDBACK_API_BASE = ((typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) || '').replace(/\/$/, '');
+const RATING_LABELS = ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
+
+const FeedbackWidget = () => {
+  const [open, setOpen]         = useState(false);
+  const [rating, setRating]     = useState(0);
+  const [hover, setHover]       = useState(0);
+  const [feedback, setFeedback] = useState('');
+  const [name, setName]         = useState('');
+  const [email, setEmail]       = useState('');
+  const [phone, setPhone]       = useState('');
+  const [status, setStatus]     = useState('idle'); // idle | sending | success | error
+  const [errorMsg, setErrorMsg] = useState('');
+
+  // Close on Escape
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  // After a successful send, show the thank-you for a moment, then close and reset
+  useEffect(() => {
+    if (status !== 'success') return undefined;
+    const t = setTimeout(() => {
+      setOpen(false);
+      setRating(0); setHover(0); setFeedback(''); setName(''); setEmail(''); setPhone(''); setStatus('idle');
+    }, 2600);
+    return () => clearTimeout(t);
+  }, [status]);
+
+  const submit = async () => {
+    if (!rating || status === 'sending') return;
+    const cleanName  = name.trim();
+    const cleanEmail = email.trim();
+    const cleanPhone = phone.trim();
+    if (cleanName.length < 2) { setErrorMsg('Please enter your name.'); setStatus('error'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) { setErrorMsg('Please enter a valid email address.'); setStatus('error'); return; }
+    if (cleanPhone && !/^[+\d][\d\s().-]{5,28}$/.test(cleanPhone)) { setErrorMsg('Please enter a valid phone number, or leave it blank.'); setStatus('error'); return; }
+    setStatus('sending'); setErrorMsg('');
+    try {
+      const res  = await fetch(`${FEEDBACK_API_BASE}/api/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rating, name: cleanName, email: cleanEmail, phone: cleanPhone, feedback: feedback.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message || 'Could not send your feedback.');
+      setStatus('success');
+    } catch (err) {
+      setErrorMsg(err.message || 'Could not send your feedback. Please try again.');
+      setStatus('error');
+    }
+  };
+
+  const shown = hover || rating;
+
+  return (
+    <>
+      <style>{`
+        .fb-fab {
+          position: fixed; left: 20px; bottom: 20px; z-index: 1000;
+          display: inline-flex; align-items: center; gap: 8px;
+          background: #2563eb; color: #fff; border: none; cursor: pointer;
+          padding: 12px 18px; border-radius: 999px;
+          font-size: 14px; font-weight: 700; font-family: inherit;
+          box-shadow: 0 8px 24px rgba(37,99,235,0.35);
+          transition: background 0.2s, transform 0.2s;
+        }
+        .fb-fab:hover { background: #1d4ed8; transform: translateY(-2px); }
+        .fb-fab:focus-visible, .fb-star:focus-visible, .fb-close:focus-visible, .fb-submit:focus-visible {
+          outline: 3px solid #93c5fd; outline-offset: 2px;
+        }
+        .fb-modal {
+          position: fixed; left: 20px; bottom: 80px; z-index: 1001;
+          width: 330px; max-width: calc(100vw - 40px);
+          background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+          box-shadow: 0 18px 50px rgba(15,23,42,0.22);
+          overflow-y: auto; max-height: calc(100vh - 100px); animation: fb-pop 0.18s ease-out;
+        }
+        @keyframes fb-pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        .fb-head {
+          display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+          padding: 16px 18px 12px;
+          background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff;
+        }
+        .fb-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+        .fb-head p  { margin: 3px 0 0; font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+        .fb-close {
+          background: transparent; border: none; color: #cbd5e1; cursor: pointer;
+          font-size: 22px; line-height: 1; padding: 0 2px;
+        }
+        .fb-close:hover { color: #fff; }
+        .fb-body { padding: 16px 18px 18px; }
+        .fb-stars { display: flex; gap: 4px; justify-content: center; }
+        .fb-star {
+          background: none; border: none; cursor: pointer; padding: 2px;
+          font-size: 34px; line-height: 1; color: #cbd5e1;
+          transition: color 0.12s, transform 0.12s;
+        }
+        .fb-star svg { width: 34px; height: 34px; display: block; fill: transparent; stroke: #94a3b8; stroke-width: 1.6; stroke-linejoin: round; transition: fill 0.12s, stroke 0.12s; }
+        .fb-star.on svg { fill: #f59e0b; stroke: #f59e0b; }
+        .fb-star:hover { transform: scale(1.12); }
+        .fb-rating-label {
+          text-align: center; min-height: 20px; margin: 4px 0 12px;
+          font-size: 13px; font-weight: 700; color: #475569;
+        }
+        .fb-label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+        .fb-label span { font-weight: 500; color: #94a3b8; }
+        .fb-field { margin-bottom: 11px; }
+        .fb-input {
+          width: 100%; box-sizing: border-box;
+          padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+          font-size: 14px; font-family: inherit; color: #0f172a;
+        }
+        .fb-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+        .fb-textarea {
+          width: 100%; box-sizing: border-box; resize: vertical; min-height: 84px; max-height: 200px;
+          padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+          font-size: 14px; font-family: inherit; color: #0f172a; line-height: 1.5;
+        }
+        .fb-textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+        .fb-count { text-align: right; font-size: 11px; color: #94a3b8; margin-top: 3px; }
+        .fb-submit {
+          width: 100%; margin-top: 10px; padding: 11px 16px;
+          background: #2563eb; color: #fff; border: none; border-radius: 10px; cursor: pointer;
+          font-size: 14px; font-weight: 700; font-family: inherit; transition: background 0.2s;
+        }
+        .fb-submit:hover:not(:disabled) { background: #1d4ed8; }
+        .fb-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+        .fb-error {
+          margin-top: 10px; padding: 9px 12px; border-radius: 8px;
+          background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; font-size: 13px;
+        }
+        .fb-success { text-align: center; padding: 28px 18px 30px; }
+        .fb-success .fb-tick {
+          width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%;
+          background: #dcfce7; color: #16a34a; font-size: 26px; font-weight: 800;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .fb-success h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: #0f172a; }
+        .fb-success p  { margin: 0; font-size: 14px; color: #64748b; line-height: 1.5; }
+        @media (max-width: 480px) {
+          .fb-fab   { left: 14px; bottom: 14px; padding: 11px 16px; }
+          .fb-modal { left: 14px; bottom: 70px; max-width: calc(100vw - 28px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .fb-modal { animation: none; }
+          .fb-fab, .fb-star { transition: none; }
+        }
+      `}</style>
+
+      {open && (
+        <div className="fb-modal" role="dialog" aria-label="Rate our services">
+          <div className="fb-head">
+            <div>
+              <h3>Rate Our Services</h3>
+              <p>Your opinion helps us serve you better.</p>
+            </div>
+            <button type="button" className="fb-close" onClick={() => setOpen(false)} aria-label="Close feedback form">&times;</button>
+          </div>
+
+          {status === 'success' ? (
+            <div className="fb-success" role="status">
+              <div className="fb-tick">&#10003;</div>
+              <h4>Thank you!</h4>
+              <p>Your feedback has been sent to the Slirus team.</p>
+            </div>
+          ) : (
+            <div className="fb-body">
+              <div className="fb-stars" role="radiogroup" aria-label="Rating out of 5" onMouseLeave={() => setHover(0)}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    type="button"
+                    key={n}
+                    role="radio"
+                    aria-checked={rating === n}
+                    aria-label={`${RATING_LABELS[n - 1]} (${n} of 5 stars)`}
+                    className={`fb-star${n <= shown ? ' on' : ''}`}
+                    onMouseEnter={() => setHover(n)}
+                    onFocus={() => setHover(n)}
+                    onBlur={() => setHover(0)}
+                    onClick={() => setRating(n)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.56l-5.9 3.1 1.13-6.57L2.45 9.44l6.6-.96L12 2.5z" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
+              <div className="fb-rating-label" aria-live="polite">{shown ? RATING_LABELS[shown - 1] : 'Tap a star to rate'}</div>
+
+              <div className="fb-field">
+                <label className="fb-label" htmlFor="fb-name">Your name</label>
+                <input id="fb-name" className="fb-input" type="text" autoComplete="name" maxLength={100}
+                       placeholder="e.g. Jane Doe" value={name} onChange={(e) => setName(e.target.value)} />
+              </div>
+              <div className="fb-field">
+                <label className="fb-label" htmlFor="fb-email">Email address</label>
+                <input id="fb-email" className="fb-input" type="email" autoComplete="email" maxLength={254}
+                       placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              <div className="fb-field">
+                <label className="fb-label" htmlFor="fb-phone">Phone number <span>(optional)</span></label>
+                <input id="fb-phone" className="fb-input" type="tel" autoComplete="tel" maxLength={30}
+                       placeholder="+256 700 000000" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              </div>
+
+              <label className="fb-label" htmlFor="fb-text">Feedback <span>(optional)</span></label>
+              <textarea
+                id="fb-text"
+                className="fb-textarea"
+                placeholder="Tell us what you liked or what we can improve..."
+                value={feedback}
+                maxLength={1000}
+                onChange={(e) => setFeedback(e.target.value)}
+              />
+              <div className="fb-count">{feedback.length}/1000</div>
+
+              {status === 'error' && <div className="fb-error" role="alert">{errorMsg}</div>}
+
+              <button type="button" className="fb-submit" onClick={submit} disabled={!rating || !name.trim() || !email.trim() || status === 'sending'}>
+                {status === 'sending' ? 'Sending...' : 'Submit Feedback'}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <button
+        type="button"
+        className="fb-fab"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label={open ? 'Close feedback form' : 'Rate our services'}
+      >
+        <i className="fas fa-star"></i> {open ? 'Close' : 'Rate Us'}
+      </button>
+    </>
+  );
+};
 
 const Services = () => {
   return (
@@ -472,6 +718,9 @@ const Services = () => {
           Submit Proposal and Service Request <i className="fas fa-arrow-right"></i>
         </a>
       </div>
+
+      {/* Floating feedback button + modal */}
+      <FeedbackWidget />
     </Layout>
   );
 };

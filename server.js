@@ -17,6 +17,7 @@
  *   POST /api/interview/submit    – (Applicant) Finish; the server grades against the in-code answer key
  *   POST /api/appointment/send    – (CEO-only) Email the issued Letter of Appointment, PDF attached, to an approved hire
  *   POST /api/placement/send      – (CEO-only) Email the issued Internship Placement Letter, PDF attached, to an approved intern
+ *   POST /api/feedback            – (Public, rate-limited) Email a visitor's service rating + name, email, optional phone & feedback to info@slirus.com
  *   GET  /api/health              – Health check for uptime monitors & Render keep-alive
  *
  * "CEO-only" routes require an `Authorization: Bearer <Firebase ID token>` header.
@@ -1910,6 +1911,136 @@ app.post('/api/placement/send', verifyCeoAuth, requireDb, jsonLarge, async (req,
     console.error('[Placement] ❌ send failed:', err.message);
     await letterRef.update({ emailStatus: 'failed', emailError: String(err.message || 'send failed').slice(0, 300) }).catch(() => {});
     return res.status(500).json({ success: false, message: NODE_ENV === 'production' ? 'Could not email the placement letter.' : err.message });
+  }
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  SERVICE FEEDBACK  (Services.jsx floating "Rate Us" button → emailed here → info@slirus.com)
+// ═════════════════════════════════════════════════════════════════════════════
+//  Public route (visitors are not signed in), so it is defensive by design:
+//   • The recipient is FIXED to FEEDBACK_TO — nothing from the request can change it.
+//   • rating must be a whole number 1–5; name and a valid email are required, phone and
+//     feedback are optional. Everything is trimmed, length-capped and HTML-escaped before it
+//     is placed in the email. The visitor's email is used as Reply-To so staff can answer directly.
+//   • Rate-limited per IP (5 submissions / 10 minutes) to stop inbox flooding.
+const FEEDBACK_TO = 'info@slirus.com';
+
+const fbHits = new Map();
+const feedbackLimiter = (req, res, next) => {
+  const now = Date.now();
+  const key = req.ip || 'x';
+  const rec = fbHits.get(key) || { n: 0, reset: now + 10 * 60_000 };
+  if (now > rec.reset) { rec.n = 0; rec.reset = now + 10 * 60_000; }
+  rec.n++; fbHits.set(key, rec);
+  if (rec.n > 5) {
+    return res.status(429).json({ success: false, message: 'You have sent several ratings recently. Please try again later.' });
+  }
+  next();
+};
+setInterval(() => { const n = Date.now(); for (const [k, v] of fbHits) if (n > v.reset) fbHits.delete(k); }, 10 * 60_000).unref?.();
+
+app.post('/api/feedback', feedbackLimiter, async (req, res) => {
+  const { rating, feedback, name, email, phone } = req.body ?? {};
+  const stars = Number(rating);
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+    return res.status(400).json({ success: false, message: 'Please choose a rating from 1 to 5 stars.' });
+  }
+  const visitorName  = cleanLine(name, 100);
+  const visitorEmail = cleanLine(email, 254);
+  const visitorPhone = cleanLine(phone, 30);
+  if (visitorName.length < 2) {
+    return res.status(400).json({ success: false, message: 'Please enter your name.' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(visitorEmail)) {
+    return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
+  }
+  if (visitorPhone && !/^[+\d][\d\s().-]{5,28}$/.test(visitorPhone)) {
+    return res.status(400).json({ success: false, message: 'Please enter a valid phone number, or leave it blank.' });
+  }
+  const comment = typeof feedback === 'string'
+    ? feedback.replace(/\r\n?/g, '\n').replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000)
+    : '';
+
+  const starsText = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+  const label     = ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'][stars - 1];
+  const received  = new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Kampala' });
+
+  const body = `
+          <p>A visitor has rated the Slirus services on the website.</p>
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%"
+                 style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin:20px 0;">
+            <tr><td style="padding:16px 20px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                  <td style="padding:5px 0;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;width:90px;vertical-align:top;">Rating</td>
+                  <td style="padding:5px 0;font-size:15px;color:#1e293b;font-weight:700;">
+                    <span style="color:#f59e0b;font-size:20px;letter-spacing:2px;">${starsText}</span>
+                    &nbsp;${stars} / 5 &middot; ${label}
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:5px 0;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;vertical-align:top;">Name</td>
+                  <td style="padding:5px 0;font-size:14px;color:#1e293b;">${escHtml(visitorName)}</td>
+                </tr>
+                <tr>
+                  <td style="padding:5px 0;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;vertical-align:top;">Email</td>
+                  <td style="padding:5px 0;font-size:14px;color:#1e293b;"><a href="mailto:${escHtml(visitorEmail)}" style="color:#1d4ed8;">${escHtml(visitorEmail)}</a></td>
+                </tr>
+${visitorPhone ? `                <tr>
+                  <td style="padding:5px 0;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;vertical-align:top;">Phone</td>
+                  <td style="padding:5px 0;font-size:14px;color:#1e293b;">${escHtml(visitorPhone)}</td>
+                </tr>` : ''}
+                <tr>
+                  <td style="padding:5px 0;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;vertical-align:top;">Received</td>
+                  <td style="padding:5px 0;font-size:14px;color:#1e293b;">${escHtml(received)} (EAT)</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+          <p style="margin:0 0 6px;"><strong>Feedback:</strong></p>
+          ${comment
+            ? `<p style="margin:0;padding:12px 16px;background-color:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:14px;color:#1e3a8a;">${escHtml(comment).replace(/\n/g, '<br />')}</p>`
+            : `<p style="margin:0;color:#94a3b8;font-style:italic;">The visitor left the feedback box blank.</p>`}
+          <p style="margin-top:24px;color:#94a3b8;font-size:12px;">
+            Submitted from the Services page. Reply to this email to respond to the visitor directly.
+          </p>`;
+
+  const text = [
+    'NEW SERVICE FEEDBACK',
+    '────────────────────────────────────────────────────────',
+    '',
+    `Rating   : ${stars} / 5 (${label})  ${starsText}`,
+    `Name     : ${visitorName}`,
+    `Email    : ${visitorEmail}`,
+    ...(visitorPhone ? [`Phone    : ${visitorPhone}`] : []),
+    `Received : ${received} (EAT)`,
+    '',
+    'Feedback :',
+    comment || '(left blank)',
+    '',
+    'Submitted from the Services page at slirus.com. Reply to respond to the visitor.',
+  ].join('\n');
+
+  try {
+    const html      = buildEmailHtml('New Service Feedback', body, 'Operations Team', '');
+    const messageId = `slirus-feedback-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const { data, error } = await resend.emails.send({
+      from: PROJECTS_FROM, to: FEEDBACK_TO,
+      reply_to: visitorEmail,   // lets staff answer the visitor straight from the inbox
+      subject: `New Service Feedback from ${visitorName} – ${stars}/5 ${label} | Slirus Global Limited`,
+      html, text,
+      headers: { 'X-Entity-Ref-ID': messageId, 'X-Mailer': 'Slirus-Email-API/1.0' },
+    });
+    if (error) throw new Error(error.message || 'Resend API error');
+
+    console.log(`[Feedback] ✉️  ${stars}/5 from ${visitorEmail} → ${FEEDBACK_TO} | messageId: ${data.id}`);
+    return res.status(200).json({ success: true });
+  } catch (err) {
+    console.error('[Feedback] ❌ send failed:', err.message);
+    return res.status(500).json({
+      success: false,
+      message: NODE_ENV === 'production' ? 'Could not send your feedback. Please try again later.' : err.message,
+    });
   }
 });
 
