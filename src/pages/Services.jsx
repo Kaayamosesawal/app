@@ -215,24 +215,25 @@ const FeedbackWidget = () => {
     <>
       <style>{`
         .fb-fab {
-          position: fixed; left: 20px; bottom: 20px; z-index: 1000;
-          display: inline-flex; align-items: center; gap: 8px;
+          position: fixed; left: 20px; bottom: 40px; z-index: 1000;
+          display: flex; align-items: center; justify-content: center;
+          width: 56px; height: 56px; padding: 0; border-radius: 50%;
           background: #2563eb; color: #fff; border: none; cursor: pointer;
-          padding: 12px 18px; border-radius: 999px;
-          font-size: 14px; font-weight: 700; font-family: inherit;
+          font-size: 22px; line-height: 1; font-family: inherit;
           box-shadow: 0 8px 24px rgba(37,99,235,0.35);
           transition: background 0.2s, transform 0.2s;
         }
+        .fb-fab .fb-fab-x { font-size: 32px; font-weight: 400; margin-top: -3px; }
         .fb-fab:hover { background: #1d4ed8; transform: translateY(-2px); }
         .fb-fab:focus-visible, .fb-star:focus-visible, .fb-close:focus-visible, .fb-submit:focus-visible {
           outline: 3px solid #93c5fd; outline-offset: 2px;
         }
         .fb-modal {
-          position: fixed; left: 20px; bottom: 80px; z-index: 1001;
+          position: fixed; left: 20px; bottom: 110px; z-index: 1001;
           width: 330px; max-width: calc(100vw - 40px);
           background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
           box-shadow: 0 18px 50px rgba(15,23,42,0.22);
-          overflow-y: auto; max-height: calc(100vh - 100px); animation: fb-pop 0.18s ease-out;
+          overflow-y: auto; max-height: calc(100vh - 130px); animation: fb-pop 0.18s ease-out;
         }
         @keyframes fb-pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
         .fb-head {
@@ -297,8 +298,8 @@ const FeedbackWidget = () => {
         .fb-success h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: #0f172a; }
         .fb-success p  { margin: 0; font-size: 14px; color: #64748b; line-height: 1.5; }
         @media (max-width: 480px) {
-          .fb-fab   { left: 14px; bottom: 14px; padding: 11px 16px; }
-          .fb-modal { left: 14px; bottom: 70px; max-width: calc(100vw - 28px); }
+          .fb-fab   { left: 14px; bottom: 40px; }
+          .fb-modal { left: 14px; bottom: 110px; max-width: calc(100vw - 28px); }
         }
         @media (prefers-reduced-motion: reduce) {
           .fb-modal { animation: none; }
@@ -389,8 +390,9 @@ const FeedbackWidget = () => {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? 'Close feedback form' : 'Rate our services'}
+        title={open ? 'Close' : 'Rate our services'}
       >
-        <i className="fas fa-star"></i> {open ? 'Close' : 'Rate Us'}
+        {open ? <span className="fb-fab-x" aria-hidden="true">&times;</span> : <i className="fas fa-star" aria-hidden="true"></i>}
       </button>
     </>
   );
