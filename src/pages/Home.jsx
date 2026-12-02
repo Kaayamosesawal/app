@@ -138,7 +138,7 @@ const Home = () => {
   return (
     <>
     <Helmet>
-       <title>Slirus | Slirus Global Limited – Software, ERP &amp; IT Solutions</title>
+       <title>Slirus Global – Software, ERP &amp; IT Solutions</title>
        <meta name="description" content="Slirus Global Limited empowers cross-sector enterprise innovation with custom software, RadiLearn school ERP, RadiExpense, and RadiLink." />
        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
     </Helmet>

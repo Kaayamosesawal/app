@@ -4,19 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Primary Title & Meta Description (Includes both Brand & Legal Name) -->
-    <title>Slirus | Slirus Global Limited – Software, ERP &amp; IT Solutions</title>
+    <!-- Primary Title & Meta Description (homepage) -->
+    <title>Slirus Global – Software, ERP &amp; IT Solutions</title>
     <meta
       name="description"
-      content="Slirus Global Limited (Slirus) empowers cross-sector enterprise innovation with custom software, RadiLearn school ERP, RadiExpense, and RadiLink."
+      content="Slirus Global Limited is a Ugandan technology company delivering custom software, RadiLearn school ERP, RadiExpense, RadiLink, IT consulting and cybersecurity."
     />
-    <meta name="application-name" content="Slirus" />
+    <meta name="application-name" content="Slirus Global" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://slirus.com/" />
+    <!-- NOTE: no static canonical here. Each page sets its own canonical via react-helmet-async,
+         and a second static one would conflict with it. -->
 
     <!-- Open Graph / Social Sharing Tags -->
-    <meta property="og:site_name" content="Slirus" />
-    <meta property="og:title" content="Slirus | Slirus Global Limited" />
+    <meta property="og:site_name" content="Slirus Global" />
+    <meta property="og:title" content="Slirus Global – Software, ERP &amp; IT Solutions" />
     <meta
       property="og:description"
       content="Empowering cross-sector enterprise innovation through custom software, RadiLearn, RadiExpense, and RadiLink."
@@ -27,39 +28,42 @@
 
     <!-- Twitter / X Card Tags -->
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Slirus | Slirus Global Limited" />
+    <meta name="twitter:title" content="Slirus Global – Software, ERP &amp; IT Solutions" />
     <meta
       name="twitter:description"
       content="Empowering cross-sector enterprise innovation."
     />
     <meta name="twitter:image" content="https://slirus.com/Slirus-2.png" />
 
-    <!-- Google Structured Data (@graph combining WebSite + Organization) -->
+    <!-- Google Structured Data: WebSite (drives the site name shown in search results) + Organization -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "WebSite",
-            "@id": "https://slirus.com",
-            "name": "Slirus",
-            "alternateName": ["Slirus Global Limited", "Slirus Uganda"],
+            "@id": "https://slirus.com/#website",
+            "name": "Slirus Global",
+            "alternateName": ["Slirus", "Slirus Global Limited"],
             "url": "https://slirus.com/",
-            "publisher": {
-              "@id": "https://slirus.com"
-            }
+            "inLanguage": "en",
+            "publisher": { "@id": "https://slirus.com/#organization" }
           },
           {
             "@type": "Organization",
-            "@id": "https://slirus.com",
-            "name": "Slirus",
+            "@id": "https://slirus.com/#organization",
+            "name": "Slirus Global",
             "legalName": "Slirus Global Limited",
-            "alternateName": "Slirus Global Limited",
+            "alternateName": ["Slirus", "Slirus Global Limited"],
             "url": "https://slirus.com/",
             "logo": {
               "@type": "ImageObject",
               "url": "https://slirus.com/Slirus-2.png"
             },
+            "sameAs": [
+              "https://www.linkedin.com/in/slirus-global-limited-216a17449/",
+              "https://github.com/slirus-global/"
+            ],
             "address": {
               "@type": "PostalAddress",
               "addressCountry": "UG"
