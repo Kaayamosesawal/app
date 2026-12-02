@@ -18,6 +18,7 @@ import InternshipCertificateVerify from './pages/InternshipCertificateVerify';
 import SecretaryManager from './pages/SecretaryManager';
 import WorkerLog from './pages/WorkerLog';
 import Portals from './pages/Portals';
+import Plans from './pages/Plans';
 import Membership from './pages/Membership';
 import Pricing from './pages/Pricing';
 
@@ -46,6 +47,7 @@ function App() {
             <Route path="/worker-log" element={<WorkerLog />} />
             <Route path="/portals" element={<Portals />} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/plans" element={<Plans />} />
             <Route path="/membership" element={<Membership />} />
              <Route path="/verify-certificate" element={<InternshipCertificateVerify />} />
           </Routes>

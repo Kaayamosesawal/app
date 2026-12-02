@@ -76,7 +76,7 @@ const GroupTitle = ({ g, title, lead }) => (
   </div>
 );
 const QuoteBtn = ({ label = 'Request a custom quote' }) => (
-  <a href=""mailto:info@slirus.com" className="prc-btn" style={s.quoteBtn}>{label}</a>
+  <a href="mailto:info@slirus.com" className="prc-btn" style={s.quoteBtn}>{label}</a>
 );
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
