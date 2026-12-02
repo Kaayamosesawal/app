@@ -15,6 +15,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { db } from '../firebase/firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
@@ -262,6 +263,13 @@ const Career = () => {
   const noOpenings      = !statusLoading && openJobs.length === 0 && openInternships.length === 0;
 
   return (
+    <>
+<Helmet>
+  <title>Careers at Slirus | Join Our Technology Team</title>
+  <meta name="description" content="Explore open software engineering, IT, and business roles at Slirus Global Limited." />
+  <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+</Helmet>
+
     <Layout>
       <style>{`
         .job-card {
@@ -624,6 +632,7 @@ const Career = () => {
         </div>
       </section>
     </Layout>
+    </>
   );
 };
 

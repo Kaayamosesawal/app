@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import Layout from '../components/Layout';
 
 const products = [
@@ -295,6 +296,11 @@ const ProductCard = ({ product }) => {
 const Products = () => {
   return (
     <Layout>
+      <Helmet>
+        <title>Software Products | RadiLearn, RadiExpense &amp; RadiLink – Slirus</title>
+        <meta name="description" content="Discover Slirus enterprise products including RadiLearn school management ERP, RadiExpense, and RadiLink." />
+        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+      </Helmet>
       <style>{`
         .products-hero {
           background: linear-gradient(135deg, #020617 0%, #1e3a8a 60%, #2563eb 100%);

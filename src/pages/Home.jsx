@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import Layout from '../components/Layout';
-import Hero from '../components/Hero';
-import { useState, useEffect } from 'react';
 
 const products = [
   {
@@ -137,6 +136,13 @@ const Home = () => {
   };
 
   return (
+    <>
+    <Helmet>
+       <title>Slirus | Slirus Global Limited – Software, ERP &amp; IT Solutions</title>
+       <meta name="description" content="Slirus Global Limited empowers cross-sector enterprise innovation with custom software, RadiLearn school ERP, RadiExpense, and RadiLink." />
+       <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+    </Helmet>
+
     <Layout>
       <style>{`
         /* ── Tokens ── */
@@ -895,6 +901,7 @@ const Home = () => {
         </div>
       )}
     </Layout>
+    </>
   );
 };
 

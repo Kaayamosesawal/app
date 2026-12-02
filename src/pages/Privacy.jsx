@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import Layout from '../components/Layout';
 
 const products = [
@@ -123,6 +124,11 @@ const PrivacyPolicy = () => {
 
   return (
     <Layout>
+      <Helmet>
+        <title>Privacy Policy | Slirus Global Limited</title>
+        <meta name="description" content="Read the Slirus Global Limited privacy policy and learn how we protect client and user data." />
+        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+      </Helmet>
       {/* Global Typography Integration */}
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 

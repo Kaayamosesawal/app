@@ -1,9 +1,15 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import Layout from '../components/Layout';
 
 const Terms = () => {
   return (
     <Layout>
+      <Helmet>
+        <title>Terms of Service | Slirus Global Limited</title>
+        <meta name="description" content="Review the terms and conditions governing Slirus Global Limited software and IT services." />
+        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+      </Helmet>
       {/* 10. Global Typography Integration */}
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       

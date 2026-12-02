@@ -1,27 +1,5 @@
-/**
- * InternshipCertificateVerify — PUBLIC page opened by the QR code on the
- * Certificate of Internship (generated in HrManager.jsx).
- *
- * Route:  /verify-certificate?c=<certificateNumber>
- * The number is created by the system when HR generates the certificate and is
- * saved in Firestore (`internshipCertificates/{certNo}`). The page only shows
- * content when that record exists — any other / made-up number is rejected.
- * Place this file in src/pages/ and register the route OUTSIDE any
- * login-protected / <Layout> wrapper, e.g. with react-router:
- *
- *   import InternshipCertificateVerify from './pages/InternshipCertificateVerify';
- *   <Route path="/verify-certificate" element={<InternshipCertificateVerify />} />
- *
- * Firestore rules (public single-document read, no listing, HR-only writes):
- *
- *   match /internshipCertificates/{certNo} {
- *     allow get: if true;
- *     allow list: if false;
- *     allow create, update: if request.auth != null;   // tighten to your HR/Admin role check
- *     allow delete: if false;
- *   }
- */
 import React, { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
 
@@ -76,11 +54,16 @@ const InternshipCertificateVerify = () => {
   const data = state.data || { name: '', certNo: '', start: '', end: '', department: '' };
   const firstName = data.name.split(' ')[0];
 
-  useEffect(() => {
-    document.title = valid ? `Congratulations ${firstName} — ${COMPANY.name}` : `Certificate — ${COMPANY.name}`;
-  }, [valid, firstName]);
+  const pageTitle = valid ? `Congratulations ${firstName} — ${COMPANY.name}` : `Verify Internship Certificate | ${COMPANY.name}`;
 
   return (
+    <>
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content="Verify official internship and training certificates issued by Slirus Global Limited." />
+        <meta name="robots" content="noindex" />
+      </Helmet>
+
     <div style={st.page}>
       <style>{css}</style>
       <img src={COMPANY.watermark} alt="" style={st.watermark} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
@@ -141,6 +124,7 @@ const InternshipCertificateVerify = () => {
         <a href={COMPANY.website} style={st.link}>{COMPANY.website.replace('https://', '')}</a>
       </div>
     </div>
+    </>
   );
 };
 

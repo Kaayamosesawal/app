@@ -1,29 +1,5 @@
-/**
- * ProjectRequest.jsx – Slirus Global Limited Project Request / Proposal Intake
- *
- * Multi-step client intake form covering:
- *  1. Your Details
- *  2. Your Project
- *  3. What You Need
- *  4. Timeline & Budget
- *  5. What Success Looks Like
- *  6. A Few Last Things
- *  7. Review & Submit
- *
- * Services & prices: all services from the Slirus rate card, in its four groups, with the same UGX prices as Pricing.jsx
- * (PRICE_GUIDE below). Budget ranges and the optional Silver/Gold/Platinum package follow it.
- *
- * Firebase: writes to `projectRequests` collection (Firestore).
- * Mirrors Apply.jsx's architecture so Admin.jsx can list these the same way
- * it lists `applications`.
- *
- * Email: after submission, fires POST /api/send-email (type: project_request_received)
- * — fire-and-forget, does not block the success screen.
- *
- * Dependencies: firebase/firestore, Layout
- */
-
 import React, { useState, useCallback, useRef } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { db } from '../firebase/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import Layout from '../components/Layout';
@@ -749,6 +725,11 @@ const ProjectRequest = () => {
   if (submitted) {
     return (
       <Layout>
+      <Helmet>
+        <title>Start a Project | Slirus Global Limited</title>
+        <meta name="description" content="Request a custom software, mobile app, or enterprise ERP quote from Slirus Global Limited." />
+        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+      </Helmet>
         <SuccessScreen form={form} docId={submittedDocId} onReset={resetForm} />
       </Layout>
     );
@@ -768,6 +749,11 @@ const ProjectRequest = () => {
 
   return (
     <Layout>
+      <Helmet>
+        <title>Start a Project | Slirus Global Limited</title>
+        <meta name="description" content="Request a custom software, mobile app, or enterprise ERP quote from Slirus Global Limited." />
+        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+      </Helmet>
       <div style={s.pageWrap} ref={topRef}>
         {/* Page header */}
         <div style={s.pageHeader}>

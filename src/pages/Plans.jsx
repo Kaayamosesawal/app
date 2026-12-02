@@ -9,6 +9,7 @@
  * Route suggestion: <Route path="/plans" element={<Plans />} />
  */
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import Layout from '../components/Layout';
 
 const UGX = (n) => 'UGX ' + Number(n).toLocaleString('en-UG');
@@ -126,6 +127,11 @@ const ProductSection = ({ product }) => {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 const Plans = () => (
   <Layout>
+      <Helmet>
+        <title>Service Plans &amp; Packages | Slirus Global Limited</title>
+        <meta name="description" content="Compare monthly, quarterly, termly, and annual software plans tailored for businesses and schools." />
+        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+      </Helmet>
     <style>{`
       .pl-hero { background: linear-gradient(135deg,#020617 0%,#1e3a8a 60%,#2563eb 100%); padding: 64px 8% 56px; color: #fff; }
       .pl-hero h1 { font-size: clamp(32px,5vw,50px); font-weight: 800; line-height: 1.15; color: #fff; margin-bottom: 14px; }

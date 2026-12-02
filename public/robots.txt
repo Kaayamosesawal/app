@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /ceo-manager
+Disallow: /hr-manager
+Disallow: /sales-manager
+Disallow: /accounts-manager
+Disallow: /secretary-manager
+Disallow: /worker-log
+Disallow: /portals
+Disallow: /interview
+
+Sitemap: https://slirus.com/sitemap.xml

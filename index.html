@@ -3,45 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Slirus Global Limited - Empowering cross-sector enterprise innovation." />
-    <title>Slirus</title>
-    
-    <!-- Open Graph tags to help search engines and social media recognize your brand name -->
+
+    <!-- Primary Title & Meta Description (Includes both Brand & Legal Name) -->
+    <title>Slirus | Slirus Global Limited – Software, ERP &amp; IT Solutions</title>
+    <meta
+      name="description"
+      content="Slirus Global Limited (Slirus) empowers cross-sector enterprise innovation with custom software, RadiLearn school ERP, RadiExpense, and RadiLink."
+    />
+    <meta name="application-name" content="Slirus" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://slirus.com/" />
+
+    <!-- Open Graph / Social Sharing Tags -->
     <meta property="og:site_name" content="Slirus" />
-    <meta property="og:title" content="Slirus" />
+    <meta property="og:title" content="Slirus | Slirus Global Limited" />
+    <meta
+      property="og:description"
+      content="Empowering cross-sector enterprise innovation through custom software, RadiLearn, RadiExpense, and RadiLink."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://slirus.com" />
-    <link rel="canonical" href="https://slirus.com" />
+    <meta property="og:url" content="https://slirus.com/" />
+    <meta property="og:image" content="https://slirus.com/Slirus-2.png" />
 
-    <!-- Google Structured Data (JSON-LD) to explicitly define your official site name -->
+    <!-- Twitter / X Card Tags -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Slirus | Slirus Global Limited" />
+    <meta
+      name="twitter:description"
+      content="Empowering cross-sector enterprise innovation."
+    />
+    <meta name="twitter:image" content="https://slirus.com/Slirus-2.png" />
+
+    <!-- Google Structured Data (@graph combining WebSite + Organization) -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Slirus",
-      "alternateName": "Slirus Global Limited",
-      "url": "https://slirus.com"
-    }
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://slirus.com",
+            "name": "Slirus",
+            "alternateName": ["Slirus Global Limited", "Slirus Uganda"],
+            "url": "https://slirus.com/",
+            "publisher": {
+              "@id": "https://slirus.com"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://slirus.com",
+            "name": "Slirus",
+            "legalName": "Slirus Global Limited",
+            "alternateName": "Slirus Global Limited",
+            "url": "https://slirus.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://slirus.com/Slirus-2.png"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressCountry": "UG"
+            }
+          }
+        ]
+      }
     </script>
 
-    <!-- Organization schema: this is the signal Google relies on most heavily
-         for the brand name shown in the search result breadcrumb -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Slirus",
-      "legalName": "Slirus Global Limited",
-      "alternateName": "Slirus Global Limited",
-      "url": "https://slirus.com",
-      "logo": "https://slirus.com/Slirus-2.png"
-    }
-    </script>
-
-    <!-- Ensure Slirus-2.png (transparent logo) is inside your 'public' folder -->
+    <!-- Favicon & Apple Touch Icon -->
     <link rel="icon" type="image/png" href="/Slirus-2.png" />
-    
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    <link rel="apple-touch-icon" href="/Slirus-2.png" />
+
+    <!-- Font Awesome 6.5.1 -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

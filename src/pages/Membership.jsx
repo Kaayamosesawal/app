@@ -1,22 +1,5 @@
-/**
- * Membership.jsx – Slirus Priority Membership Club
- *
- * Flow: Plans (3 cards) → Plan modal (features + Join) → Member details
- *       → creates memberships/{id} → Mobile Money payment (MTN / Airtel)
- *       → confirmation pop-up → Membership Portal.
- *
- * Firebase : writes/reads `memberships` collection.
- * Payments : POST  {API_URL}/api/membership/pay            { memberId, plan, amount, phone, network }
- *                  -> { reference }
- *            GET   {API_URL}/api/membership/pay-status/:reference
- *                  -> { status: 'pending' | 'success' | 'failed', message? }
- *            Your server.js must call the MTN MoMo / Airtel Money Collection APIs and,
- *            on success, set memberships/{id}.status = 'active' (server-side, via webhook).
- *            For UI testing without a backend set VITE_MEMBERSHIP_DEMO=true.
- *
- * Route suggestion: <Route path="/membership" element={<Membership />} />
- */
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { db } from '../firebase/firebase';
 import { collection, addDoc, doc, getDoc, updateDoc, query, where, getDocs, serverTimestamp } from 'firebase/firestore';
 import Layout from '../components/Layout';
@@ -447,6 +430,11 @@ const Membership = () => {
   if (booting) return <Layout><div style={{ minHeight: '60vh' }} /></Layout>;
   return (
     <Layout>
+      <Helmet>
+        <title>Client Membership | Silver, Gold &amp; Platinum Tiers – Slirus</title>
+        <meta name="description" content="Join Slirus client membership for priority IT support, software benefits, and annual enterprise packages." />
+        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+      </Helmet>
       <style>{css}</style>
       <div className="slr-root" style={s.page}>
         {view === 'portal' && member ? (

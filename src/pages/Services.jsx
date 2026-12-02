@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import Layout from '../components/Layout';
 
 const coreService = {
@@ -401,6 +402,11 @@ const FeedbackWidget = () => {
 const Services = () => {
   return (
     <Layout>
+      <Helmet>
+        <title>IT &amp; Software Services | Slirus Global Limited</title>
+        <meta name="description" content="Explore custom software development, enterprise systems, API integrations, and IT consulting from Slirus." />
+        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+      </Helmet>
       <style>{`
         /* ── Hero ── */
         .hero-banner {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import Layout from '../components/Layout';
 
 const values = [
@@ -58,6 +59,13 @@ const whyUs = [
 
 const About = () => {
   return (
+    <>
+<Helmet>
+  <title>About Us | Slirus Global Limited</title>
+  <meta name="description" content="Learn about Slirus Global Limited, our mission, and how we build scalable technology solutions in Uganda." />
+  <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+</Helmet>
+
     <Layout>
       <style>{`
         /* ── Hero ── */
@@ -540,6 +548,7 @@ const About = () => {
       </div>
 
     </Layout>
+    </>
   );
 };
 

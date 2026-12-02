@@ -1,10 +1,5 @@
-/**
- * Pricing.jsx – Slirus Rate Card (Uganda, UGX)
- * Four groups: Fixed Packages · Custom Projects · Consulting Rates · Corporate Training
- * Route suggestion: <Route path="/pricing" element={<Pricing />} />
- * Note: avoids <header>/<section>/<article> tags on purpose – site-wide CSS styles those as navbar elements.
- */
 import React, { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import Layout from '../components/Layout';
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -95,6 +90,11 @@ const Pricing = () => {
 
   return (
     <Layout>
+      <Helmet>
+        <title>Pricing | Slirus – IT Solutions &amp; Software</title>
+        <meta name="description" content="Explore Slirus pricing tiers for Membership, RadiExpense, RadiLearn, and RadiLink." />
+        <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+      </Helmet>
       <style>{css}</style>
       <div className="prc-root" style={s.page}>
         {/* Intro */}

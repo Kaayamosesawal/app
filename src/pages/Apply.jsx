@@ -12,6 +12,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { db } from '../firebase/firebase';
 import { collection, addDoc, doc, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import Layout from '../components/Layout';
@@ -875,6 +876,13 @@ const Apply = () => {
   const isLastStep = step === STEPS.length - 1;
 
   return (
+    <>
+<Helmet>
+  <title>Apply for a Role or Internship | Slirus Global Limited</title>
+  <meta name="description" content="Submit your job or internship application to join Slirus Global Limited." />
+  <link rel="canonical" href={`https://slirus.com${window.location.pathname}`} />
+</Helmet>
+
     <Layout>
       <div style={s.pageWrap} ref={topRef}>
         {/* Page header */}
@@ -927,6 +935,7 @@ const Apply = () => {
         </div>
       </div>
     </Layout>
+    </>
   );
 };
 
